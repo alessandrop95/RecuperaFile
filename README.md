@@ -64,7 +64,8 @@ makensis installer.nsi
 1. Aumenta `appVersion` in `main.go`, `VERSIONE` in `installer.nsi` e la versione in `winres/app.rc`
    (poi rigenera `rsrc_windows_amd64.syso`, vedi COMPILARE.txt).
 2. Scrivi le novità in `note-versioni/vX.Y.Z.md`.
-3. Carica le modifiche e il tag: `git tag vX.Y.Z && git push origin main vX.Y.Z`.
+3. Carica le modifiche su `main`, poi su GitHub apri **Actions → Pubblica versione → Run workflow**
+   (in alternativa carica il tag: `git tag vX.Y.Z && git push origin vX.Y.Z`).
 
 La procedura in `.github/workflows/release.yml` compila il programma, crea l'installer,
 calcola l'hash e pubblica la release. Il programma installa l'aggiornamento solo se l'hash

@@ -1,7 +1,10 @@
-# Compila RecuperaFile e pubblica la release quando si carica un tag "vX.Y.Z".
+# Compila RecuperaFile e pubblica la release.
+# Si avvia dalla scheda Actions ("Run workflow") oppure caricando un tag "vX.Y.Z".
+# La versione pubblicata è quella scritta in main.go (appVersion).
 name: Pubblica versione
 
 on:
+  workflow_dispatch:
   push:
     tags: ['v*']
 
@@ -18,11 +21,13 @@ jobs:
         with:
           go-version: '1.22'
 
-      - name: Controlla che il numero di versione coincida
+      - name: Legge e controlla il numero di versione
         run: |
-          VER="${GITHUB_REF_NAME#v}"
-          grep -q "const appVersion = \"$VER\"" main.go || { echo "appVersion in main.go diverso da $VER"; exit 1; }
+          VER=$(sed -n 's/^const appVersion = "\(.*\)"$/\1/p' main.go)
+          [ -n "$VER" ] || { echo "appVersion non trovato in main.go"; exit 1; }
+          if [ "$GITHUB_REF_TYPE" = "tag" ] && [ "${GITHUB_REF_NAME#v}" != "$VER" ]; then echo "tag $GITHUB_REF_NAME diverso da appVersion $VER"; exit 1; fi
           grep -q "!define VERSIONE \"$VER\"" installer.nsi || { echo "VERSIONE in installer.nsi diversa da $VER"; exit 1; }
+          echo "VER=$VER" >> "$GITHUB_ENV"
 
       - name: Compila il programma per Windows
         run: |
@@ -39,8 +44,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          NOTE="note-versioni/${GITHUB_REF_NAME}.md"
+          NOTE="note-versioni/v${VER}.md"
           [ -f "$NOTE" ] || NOTE=/dev/null
-          gh release create "$GITHUB_REF_NAME" \
-            dist/RecuperaFile-Setup-${GITHUB_REF_NAME#v}.exe dist/RecuperaFile.exe dist/RecuperaFile.exe.sha256 \
-            --title "RecuperaFile ${GITHUB_REF_NAME#v}" --notes-file "$NOTE"
+          if gh release view "v$VER" >/dev/null 2>&1; then echo "La versione v$VER è già pubblicata: aumenta appVersion"; exit 1; fi
+          gh release create "v$VER" --target "$GITHUB_SHA" \
+            "dist/RecuperaFile-Setup-$VER.exe" dist/RecuperaFile.exe dist/RecuperaFile.exe.sha256 \
+            --title "RecuperaFile $VER" --notes-file "$NOTE"
