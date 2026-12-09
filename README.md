@@ -61,8 +61,11 @@ makensis installer.nsi
 
 ## Pubblicare un aggiornamento
 
-1. Aumenta `appVersion` in `main.go` (e la versione in `installer.nsi` e `winres/app.rc`).
-2. Compila e calcola l'hash: `sha256sum dist/RecuperaFile.exe | cut -d' ' -f1 > dist/RecuperaFile.exe.sha256`.
-3. Crea una release con tag `vX.Y.Z` e allega `RecuperaFile.exe`, `RecuperaFile.exe.sha256` e l'installer.
+1. Aumenta `appVersion` in `main.go`, `VERSIONE` in `installer.nsi` e la versione in `winres/app.rc`
+   (poi rigenera `rsrc_windows_amd64.syso`, vedi COMPILARE.txt).
+2. Scrivi le novità in `note-versioni/vX.Y.Z.md`.
+3. Carica le modifiche e il tag: `git tag vX.Y.Z && git push origin main vX.Y.Z`.
 
-Il programma installa l'aggiornamento solo se l'hash del file scaricato corrisponde.
+La procedura in `.github/workflows/release.yml` compila il programma, crea l'installer,
+calcola l'hash e pubblica la release. Il programma installa l'aggiornamento solo se l'hash
+del file scaricato corrisponde.

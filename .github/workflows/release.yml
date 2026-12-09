@@ -1,0 +1,46 @@
+# Compila RecuperaFile e pubblica la release quando si carica un tag "vX.Y.Z".
+name: Pubblica versione
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+
+      - name: Controlla che il numero di versione coincida
+        run: |
+          VER="${GITHUB_REF_NAME#v}"
+          grep -q "const appVersion = \"$VER\"" main.go || { echo "appVersion in main.go diverso da $VER"; exit 1; }
+          grep -q "!define VERSIONE \"$VER\"" installer.nsi || { echo "VERSIONE in installer.nsi diversa da $VER"; exit 1; }
+
+      - name: Compila il programma per Windows
+        run: |
+          mkdir -p dist
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -H windowsgui" -o dist/RecuperaFile.exe .
+          sha256sum dist/RecuperaFile.exe | cut -d' ' -f1 > dist/RecuperaFile.exe.sha256
+
+      - name: Crea l'installer
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q nsis
+          makensis -V2 installer.nsi
+
+      - name: Pubblica la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NOTE="note-versioni/${GITHUB_REF_NAME}.md"
+          [ -f "$NOTE" ] || NOTE=/dev/null
+          gh release create "$GITHUB_REF_NAME" \
+            dist/RecuperaFile-Setup-${GITHUB_REF_NAME#v}.exe dist/RecuperaFile.exe dist/RecuperaFile.exe.sha256 \
+            --title "RecuperaFile ${GITHUB_REF_NAME#v}" --notes-file "$NOTE"
