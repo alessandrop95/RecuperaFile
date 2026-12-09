@@ -57,7 +57,7 @@ func serveIcon(w http.ResponseWriter, r *http.Request) bool {
 	return true
 }
 
-const appVersion = "2.0.0"
+const appVersion = "2.0.1"
 
 // testImages: solo per sviluppo (file immagine al posto dei dischi).
 var testImages []string

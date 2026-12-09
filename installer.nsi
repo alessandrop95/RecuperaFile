@@ -2,7 +2,7 @@
 Unicode true
 !include "MUI2.nsh"
 
-!define VERSIONE "2.0.0"
+!define VERSIONE "2.0.1"
 Name "RecuperaFile ${VERSIONE}"
 OutFile "dist\RecuperaFile-Setup-${VERSIONE}.exe"
 InstallDir "$PROGRAMFILES64\RecuperaFile"
@@ -11,7 +11,7 @@ RequestExecutionLevel admin
 SetCompressor /SOLID lzma
 BrandingText "RecuperaFile ${VERSIONE}"
 
-VIProductVersion "2.0.0.0"
+VIProductVersion "2.0.1.0"
 VIAddVersionKey /LANG=1040 "ProductName" "RecuperaFile"
 VIAddVersionKey /LANG=1040 "FileDescription" "Installazione di RecuperaFile"
 VIAddVersionKey /LANG=1040 "FileVersion" "${VERSIONE}"
