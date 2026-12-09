@@ -1,0 +1,12 @@
+Compilazione di RecuperaFile 2.0 (Go 1.22 o successivo, nessuna dipendenza esterna)
+
+1. Interfaccia: se modifichi ui/body.html o i file .css, rigenera ui/index.html con
+     ui/build.sh
+2. Programma per Windows:
+     GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -H windowsgui" -o dist/RecuperaFile.exe .
+3. Icona, manifest (amministratore) e versione: nella cartella winres
+     x86_64-w64-mingw32-windres --preprocessor=cat -O coff -i app.rc -o ../rsrc_windows_amd64.syso
+4. Installer (NSIS):
+     makensis installer.nsi
+5. Pubblicazione di un aggiornamento: release GitHub con tag vX.Y.Z (repository
+   indicato in upd_stub.go) e i file RecuperaFile.exe e RecuperaFile.exe.sha256.

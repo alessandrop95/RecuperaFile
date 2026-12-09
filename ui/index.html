@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>RecuperaFile</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+<link rel="icon" type="image/png" sizes="256x256" href="/icon-256.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0e6b63">
+<style>
+:root{
+  --bg:#f4f3ef; --panel:#ffffff; --ink:#1c1e22; --ink2:#5b6068; --ink3:#8b9098; --line:#e3e1db; --line2:#d3d0c8;
+  --acc:#0e6b63; --acc2:#0b5751; --accbg:#e4f1ef;
+  --ok:#1f8a4c; --okbg:#e3f4ea; --warn:#b26a00; --warnbg:#fdf1dc; --bad:#b8322a; --badbg:#fbe5e3; --unk:#5b6b85; --unkbg:#e8edf5; --live:#6b6f76; --livebg:#ecebe7;
+  --r:12px; --sh:0 1px 2px rgba(20,20,20,.05),0 4px 16px rgba(20,20,20,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:14px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.btn{border:1px solid var(--line2);background:var(--panel);padding:8px 14px;border-radius:9px;display:inline-flex;align-items:center;gap:8px;transition:background .12s,border-color .12s}
+.btn:hover{background:#f7f6f3;border-color:#c5c1b8}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.btn.primary:hover{background:var(--acc2)}
+.btn.primary:disabled{background:#9cbdb9;border-color:#9cbdb9;cursor:not-allowed}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:rgba(0,0,0,.05)}
+.btn.danger{color:var(--bad)}
+.btn svg{width:16px;height:16px}
+.hidden{display:none!important}
+
+/* intestazione */
+header{display:flex;align-items:center;gap:18px;padding:12px 22px;background:var(--panel);border-bottom:1px solid var(--line);flex:none}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;letter-spacing:-.01em}
+.brand .logo{width:30px;height:30px;border-radius:8px;background:var(--acc);display:grid;place-items:center}
+.brand .logo svg{width:18px;height:18px;color:#fff}
+.steps{display:flex;gap:6px;margin-left:24px}
+.step{display:flex;align-items:center;gap:8px;color:var(--ink3);font-size:13px;padding:4px 10px;border-radius:20px}
+.step b{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;background:var(--line);color:var(--ink2)}
+.step.on{color:var(--ink);background:var(--accbg)}
+.step.on b{background:var(--acc);color:#fff}
+.step.done b{background:var(--ok);color:#fff}
+header .sp{flex:1}
+
+main{flex:1;min-height:0;display:flex;flex-direction:column}
+
+/* schermata dispositivi */
+#vDevices{overflow:auto;padding:28px 32px 140px}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-size:24px;margin:0 0 4px;letter-spacing:-.02em}
+.lead{color:var(--ink2);margin:0 0 20px}
+.notice{display:flex;gap:12px;align-items:flex-start;background:var(--warnbg);border:1px solid #f1d9ad;color:#6d4300;padding:12px 16px;border-radius:var(--r);margin-bottom:22px}
+.notice svg{flex:none;width:20px;height:20px;margin-top:1px}
+.notice.info{background:var(--unkbg);border-color:#cfd9e8;color:#2d3c55}
+.notice.bad{background:var(--badbg);border-color:#f0c6c2;color:#7a1f19}
+.sechead{display:flex;align-items:baseline;gap:10px;margin:22px 0 10px}
+.sechead h2{font-size:15px;margin:0}
+.sechead span{color:var(--ink3);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.dev{background:var(--panel);border:1.5px solid var(--line);border-radius:var(--r);padding:14px;display:flex;gap:12px;align-items:flex-start;text-align:left;box-shadow:var(--sh);transition:border-color .12s,transform .12s}
+.dev:hover{border-color:#bdb8ad}
+.dev.sel{border-color:var(--acc);box-shadow:0 0 0 3px rgba(14,107,99,.15)}
+.dev .ic{width:42px;height:42px;border-radius:10px;background:#f1efea;display:grid;place-items:center;flex:none;color:var(--ink2)}
+.dev .ic svg{width:24px;height:24px}
+.dev .t{font-weight:600;line-height:1.3;word-break:break-word}
+.dev .s{color:var(--ink2);font-size:12.5px;margin-top:3px}
+.badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.badge{font-size:11px;padding:2px 7px;border-radius:20px;background:#efede8;color:var(--ink2);font-weight:600}
+.badge.sys{background:var(--unkbg);color:var(--unk)}
+.badge.ssd{background:var(--warnbg);color:var(--warn)}
+.empty{padding:30px;text-align:center;color:var(--ink2);background:var(--panel);border:1px dashed var(--line2);border-radius:var(--r)}
+
+.opts{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(0,0,0,.06);padding:16px 32px;transform:translateY(110%);transition:transform .2s}
+.opts.show{transform:none}
+.opts .wrap{display:flex;flex-direction:column;gap:12px}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mode{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;display:flex;gap:10px;align-items:flex-start}
+.mode input{margin-top:3px;accent-color:var(--acc)}
+.mode.sel{border-color:var(--acc);background:var(--accbg)}
+.mode b{display:block}
+.mode small{color:var(--ink2);display:block;line-height:1.35;margin-top:2px}
+.optrow{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.optrow label{display:flex;gap:8px;align-items:center;color:var(--ink2)}
+.optrow input[type=checkbox]{accent-color:var(--acc);width:16px;height:16px}
+.optrow .sp{flex:1}
+.est{color:var(--ink3);font-size:13px}
+
+/* risultati */
+#vResults{display:flex;flex-direction:column;min-height:0;flex:1}
+.scanbar{background:var(--panel);border-bottom:1px solid var(--line);padding:12px 22px;display:flex;align-items:center;gap:18px;flex:none}
+.scanbar .info{flex:1;min-width:0}
+.scanbar .row1{display:flex;align-items:baseline;gap:10px}
+.scanbar .dname{font-weight:700}
+.scanbar .phase{color:var(--ink2);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:8px;border-radius:8px;background:#ebe9e3;overflow:hidden;margin-top:8px}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),#15a091);border-radius:8px;transition:width .4s}
+.bar.indet>i{width:30%!important;animation:ind 1.2s infinite ease-in-out}
+@keyframes ind{0%{transform:translateX(-100%)}100%{transform:translateX(350%)}}
+.stats{display:flex;gap:22px}
+.stat{text-align:right}
+.stat b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
+.stat span{font-size:11.5px;color:var(--ink3);text-transform:uppercase;letter-spacing:.04em}
+.stat.badsec b{color:var(--bad)}
+
+.body{flex:1;min-height:0;display:flex}
+aside{width:236px;flex:none;border-right:1px solid var(--line);padding:16px 14px;overflow:auto;background:#f8f7f4}
+aside h3{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3);margin:18px 6px 6px}
+aside h3:first-child{margin-top:2px}
+.cat{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;padding:7px 8px;border-radius:8px;text-align:left}
+.cat:hover{background:rgba(0,0,0,.04)}
+.cat.on{background:var(--accbg);color:var(--acc2);font-weight:600}
+.cat svg{width:17px;height:17px;flex:none}
+.cat .n{margin-left:auto;font-size:12px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.chk{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:8px;cursor:pointer}
+.chk:hover{background:rgba(0,0,0,.04)}
+.chk input{accent-color:var(--acc)}
+.chk .n{margin-left:auto;font-size:12px;color:var(--ink3)}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.dot.ottimo{background:var(--ok)}.dot.verificare{background:var(--unk)}.dot.parziale{background:var(--warn)}.dot.sovrascritto{background:var(--bad)}.dot.integro{background:#9a9da3}
+aside select{width:100%;padding:6px 8px;border:1px solid var(--line2);border-radius:8px;background:#fff;margin-top:2px}
+.legend{font-size:12px;color:var(--ink2);margin:14px 6px 0;line-height:1.45}
+.legend p{margin:0 0 6px}
+
+.content{flex:1;min-width:0;display:flex;flex-direction:column}
+.toolbar{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+.search{flex:1;min-width:170px;max-width:380px;position:relative}
+.search input{width:100%;padding:7px 10px 7px 32px;border:1px solid var(--line2);border-radius:9px;background:#fff}
+.search svg{position:absolute;left:9px;top:9px;width:16px;height:16px;color:var(--ink3)}
+.toolbar select{padding:7px 8px;border:1px solid var(--line2);border-radius:9px;background:#fff}
+.seg{display:flex;border:1px solid var(--line2);border-radius:9px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:6px 10px;display:grid;place-items:center;color:var(--ink2)}
+.seg button.on{background:var(--accbg);color:var(--acc2)}
+.seg svg{width:17px;height:17px}
+.toolbar .sp{flex:1}
+.toolbar .count{color:var(--ink3);font-size:13px;white-space:nowrap}
+
+#list{flex:1;overflow:auto;padding:0 0 90px}
+.lhead,.lrow{display:grid;grid-template-columns:34px 46px minmax(200px,1fr) 110px 150px 126px;align-items:center;gap:8px;padding:0 16px}
+.lhead{position:sticky;top:0;background:#f8f7f4;border-bottom:1px solid var(--line);font-size:12px;color:var(--ink3);height:32px;z-index:2}
+.lrow{height:52px;border-bottom:1px solid #eeece7;cursor:pointer;background:var(--panel)}
+.lrow:hover{background:#faf9f6}
+.lrow.sel{background:#eef6f4}
+.lrow.act{box-shadow:inset 3px 0 0 var(--acc)}
+.lrow input,.gcard input{accent-color:var(--acc);width:16px;height:16px;cursor:pointer}
+.th{width:40px;height:40px;border-radius:7px;background:#f0eee9;display:grid;place-items:center;overflow:hidden;color:var(--ink3)}
+.th img{width:100%;height:100%;object-fit:cover}
+.th svg{width:20px;height:20px}
+.nm{min-width:0}
+.nm .a{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm .b{font-size:12px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.num{font-variant-numeric:tabular-nums;color:var(--ink2);font-size:13px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:20px}
+.pill.ottimo{background:var(--okbg);color:var(--ok)}.pill.verificare{background:var(--unkbg);color:var(--unk)}.pill.parziale{background:var(--warnbg);color:var(--warn)}.pill.sovrascritto{background:var(--badbg);color:var(--bad)}.pill.integro{background:var(--livebg);color:var(--live)}
+
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px;padding:16px}
+.gcard{background:var(--panel);border:1.5px solid var(--line);border-radius:11px;overflow:hidden;cursor:pointer;position:relative}
+.gcard:hover{border-color:#c6c1b7}
+.gcard.sel{border-color:var(--acc)}
+.gcard.act{box-shadow:0 0 0 3px rgba(14,107,99,.18)}
+.gcard .gth{height:128px;background:#f0eee9;display:grid;place-items:center;color:var(--ink3);position:relative;overflow:hidden}
+.gcard .gth img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gcard .gth svg{width:38px;height:38px}
+.gcard input{position:absolute;top:8px;left:8px}
+.gcard .gst{position:absolute;top:9px;right:9px;box-shadow:0 0 0 2px #fff}
+.gcard .gi{padding:8px 10px}
+.gcard .gi .a{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gcard .gi .b{font-size:12px;color:var(--ink3)}
+.placeholder{padding:60px 20px;text-align:center;color:var(--ink2)}
+.placeholder svg{width:46px;height:46px;color:var(--ink3);margin-bottom:10px}
+.placeholder b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
+
+/* anteprima */
+#preview{width:400px;flex:none;border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
+#preview .ph{display:flex;align-items:center;gap:8px;padding:10px 12px 10px 16px;border-bottom:1px solid var(--line)}
+#preview .ph b{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#preview .pv{flex:1;min-height:0;overflow:auto;padding:14px 16px 90px}
+.pvbox{background:#1f2125;border-radius:10px;min-height:220px;display:grid;place-items:center;overflow:hidden;color:#c9ccd1;text-align:center}
+.pvbox img,.pvbox video{max-width:100%;max-height:420px;display:block}
+.pvbox iframe{width:100%;height:440px;border:0;background:#fff}
+.pvbox pre{margin:0;padding:12px;text-align:left;white-space:pre-wrap;word-break:break-word;color:#e6e6e6;font:12px/1.5 Consolas,monospace;max-height:420px;overflow:auto;width:100%}
+.pvbox .msg{padding:26px;font-size:13px;line-height:1.5}
+.kv{display:grid;grid-template-columns:96px 1fr;gap:6px 10px;margin-top:14px;font-size:13px}
+.kv dt{color:var(--ink3)}
+.kv dd{margin:0;word-break:break-word}
+.sthelp{margin-top:12px;font-size:13px;color:var(--ink2);background:#f7f6f2;border-radius:9px;padding:10px 12px}
+
+/* barra di azione */
+.actionbar{position:fixed;left:50%;bottom:18px;transform:translate(-50%,140%);background:#1f2226;color:#fff;border-radius:14px;padding:10px 10px 10px 20px;display:flex;align-items:center;gap:18px;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .2s;z-index:20}
+.actionbar.show{transform:translate(-50%,0)}
+.actionbar .btn.ghost{color:#d7d9dc}
+.actionbar .btn.ghost:hover{background:rgba(255,255,255,.08)}
+
+/* finestra di dialogo */
+.modal{position:fixed;inset:0;background:rgba(20,22,25,.45);display:grid;place-items:center;z-index:50;padding:20px}
+.dialog{background:var(--panel);border-radius:16px;width:560px;max-width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden}
+.dialog .dh{padding:18px 22px 6px;font-size:18px;font-weight:700}
+.dialog .db{padding:6px 22px 18px}
+.dialog .df{padding:14px 22px;background:#f8f7f4;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px;align-items:center}
+.dialog .df .sp{flex:1}
+.field{display:flex;gap:8px;margin:8px 0 12px}
+.field input{flex:1;padding:8px 10px;border:1px solid var(--line2);border-radius:9px}
+.err{color:var(--bad);background:var(--badbg);padding:10px 12px;border-radius:9px;font-size:13px;margin-top:8px}
+.big{font-size:30px;font-weight:700;letter-spacing:-.02em}
+.errlist{max-height:120px;overflow:auto;font-size:12px;color:var(--bad);margin-top:8px}
+.toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#1f2226;color:#fff;padding:10px 16px;border-radius:10px;z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+
+
+/* ---- versione 2 ---- */
+.hdrsel{border:1px solid var(--line2);border-radius:8px;padding:5px 8px;background:#fff}
+.menu{position:relative}
+.menu .pop{position:absolute;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:6px;min-width:250px;z-index:40}
+.menu .pop button{display:flex;width:100%;text-align:left;gap:10px;align-items:center;border:0;background:transparent;padding:8px 10px;border-radius:8px}
+.menu .pop button:hover{background:#f4f3ef}
+.menu .pop svg{width:16px;height:16px;color:var(--ink2)}
+.updbar{background:var(--accbg);color:var(--acc2);padding:8px 22px;display:flex;gap:12px;align-items:center;border-bottom:1px solid #cfe5e1;flex:none}
+.updbar b{font-weight:600}
+.badge.health{background:var(--badbg);color:var(--bad)}
+.badge.warnh{background:var(--warnbg);color:var(--warn)}
+.badge.okh{background:var(--okbg);color:var(--ok)}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tool{background:var(--panel);border:1.5px solid var(--line);border-radius:var(--r);padding:14px;display:flex;gap:12px;text-align:left;box-shadow:var(--sh)}
+.tool:hover{border-color:#bdb8ad}
+.tool .ic{width:42px;height:42px;border-radius:10px;background:var(--accbg);color:var(--acc);display:grid;place-items:center;flex:none}
+.tool .ic svg{width:22px;height:22px}
+.tool b{display:block}
+.tool small{color:var(--ink2);display:block;margin-top:3px;line-height:1.35}
+.sess{display:flex;flex-direction:column;gap:8px}
+.srow{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:flex;align-items:center;gap:14px}
+.srow .t{flex:1;min-width:0}
+.srow .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow .t span{font-size:12.5px;color:var(--ink2)}
+.minibar{height:5px;background:#ebe9e3;border-radius:5px;overflow:hidden;width:110px;flex:none}
+.minibar i{display:block;height:100%;background:var(--acc)}
+.linkbtn{border:0;background:none;color:var(--acc);font-weight:600;padding:4px 6px;border-radius:6px}
+.linkbtn:hover{background:var(--accbg)}
+.linkbtn.danger{color:var(--bad)}
+.tree{font-size:13px}
+.tree .node{display:flex;align-items:center;gap:4px;padding:3px 6px;border-radius:6px;cursor:pointer;white-space:nowrap;overflow:hidden}
+.tree .node:hover{background:rgba(0,0,0,.04)}
+.tree .node.on{background:var(--accbg);color:var(--acc2);font-weight:600}
+.tree .node .tw{width:14px;flex:none;color:var(--ink3);font-size:10px;text-align:center}
+.tree .node .nm2{overflow:hidden;text-overflow:ellipsis}
+.tree .node .n{margin-left:auto;font-size:11px;color:var(--ink3);padding-left:6px}
+.tree .kids{padding-left:12px}
+.daterow{display:flex;gap:6px;align-items:center;padding:2px 6px}
+.daterow input{flex:1;min-width:0;padding:4px 6px;border:1px solid var(--line2);border-radius:7px;font-size:12px}
+.daterow span{font-size:12px;color:var(--ink3);width:20px}
+.dupbadge{position:absolute;bottom:56px;right:8px;background:rgba(31,34,38,.78);color:#fff;font-size:10.5px;padding:2px 6px;border-radius:10px}
+.frag{font-size:11px;color:var(--acc2);background:var(--accbg);padding:1px 6px;border-radius:10px;margin-left:6px;font-weight:600}
+.dlg-wide{width:640px}
+.prog2{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+.prog2 div{background:#f7f6f2;border-radius:9px;padding:8px 10px}
+.prog2 b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+.prog2 span{font-size:11px;color:var(--ink3);text-transform:uppercase;letter-spacing:.04em}
+.help{font-size:13px;color:var(--ink2);line-height:1.5}
+.help ol{padding-left:18px;margin:6px 0}
+.okmsg{color:var(--ok);background:var(--okbg);padding:10px 12px;border-radius:9px;font-size:13px;margin-top:10px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><img src="/icon.svg" alt="" width="32" height="32" style="display:block">RecuperaFile <span style="font-weight:500;color:var(--ink3);font-size:12px">{{VERSION}}</span></div>
+  <div class="steps">
+    <div class="step on" id="st1"><b>1</b><span data-t>Dispositivo</span></div>
+    <div class="step" id="st2"><b>2</b><span data-t>Scansione</span></div>
+    <div class="step" id="st3"><b>3</b><span data-t>Recupero</span></div>
+  </div>
+  <div class="sp"></div>
+  <button class="btn ghost hidden" id="btnNew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg><span data-t>Cambia dispositivo</span></button>
+  <select class="hdrsel" id="lang" title="Lingua / Language"><option value="it">Italiano</option><option value="en">English</option></select>
+  <div class="menu">
+    <button class="btn ghost" id="btnMenu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg><span data-t>Aiuto</span></button>
+    <div class="pop hidden" id="menuPop">
+      <button id="mDiag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg><span data-t>Esporta registro diagnostico</span></button>
+      <button id="mUpd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg><span data-t>Controlla aggiornamenti</span></button>
+      <button id="mQuit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span data-t>Esci da RecuperaFile</span></button>
+    </div>
+  </div>
+</header>
+<div class="updbar hidden" id="updBar"><span id="updText"></span><div style="flex:1"></div><button class="btn" id="updLater" data-t>Più tardi</button><button class="btn primary" id="updGo" data-t>Aggiorna ora</button></div>
+
+<main>
+<section id="vDevices">
+  <div class="wrap">
+    <h1 data-t>Da dove vuoi recuperare i file?</h1>
+    <p class="lead" data-t>Scegli la chiavetta, la scheda di memoria o il disco su cui si trovavano le foto, i video o i documenti persi.</p>
+    <div class="notice">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+      <div><b data-t>Prima di tutto: non salvare più nulla sul dispositivo da recuperare.</b><br><span data-t>Ogni nuovo file (foto, download, installazioni) può sovrascrivere proprio i dati cancellati. I file recuperati andranno salvati su un altro disco.</span></div>
+    </div>
+    <div id="secSess" class="hidden">
+      <div class="sechead"><h2 data-t>Scansioni salvate</h2><span data-t>riapri i risultati o riprendi una scansione interrotta</span></div>
+      <div class="sess" id="gSess"></div>
+    </div>
+    <div class="sechead"><h2 data-t>Unità</h2><span data-t>chiavette, schede SD, dischi esterni e interni</span><div style="flex:1"></div><button class="btn ghost" id="btnRefresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg><span data-t>Aggiorna elenco</span></button></div>
+    <div class="grid" id="gVol"></div>
+    <div class="sechead"><h2 data-t>Dischi fisici</h2><span data-t>usali se l'unità non compare più, chiede di essere formattata o se le partizioni sono sparite</span></div>
+    <div class="grid" id="gDisk"></div>
+    <div class="sechead"><h2 data-t>Altre fonti</h2></div>
+    <div class="grid" id="gOther"></div>
+    <div class="sechead"><h2 data-t>Strumenti</h2></div>
+    <div class="tools">
+      <button class="tool" id="tImage"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="7" rx="2"/><rect x="2" y="13" width="20" height="7" rx="2"/><path d="M6 7.5h.01M6 16.5h.01"/></svg></div><div><b data-t>Copia di sicurezza di un disco</b><small data-t>Per dischi che si stanno guastando: legge tutto una sola volta e salva un file immagine da analizzare con calma.</small></div></button>
+      <button class="tool" id="tRepair"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="14" height="14" rx="2"/><path d="M16 10l6-3v10l-6-3z"/><path d="M6 12h6M9 9v6"/></svg></div><div><b data-t>Ripara un video</b><small data-t>Per video MP4/MOV che non si aprono perché la registrazione si è interrotta o il file è incompleto.</small></div></button>
+    </div>
+  </div>
+</section>
+
+<section id="vResults" class="hidden">
+  <div class="scanbar">
+    <div class="info">
+      <div class="row1"><span class="dname" id="sDev"></span><span class="phase" id="sPhase"></span></div>
+      <div class="bar" id="sBar"><i></i></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="sFound">0</b><span data-t>file trovati</span></div>
+      <div class="stat"><b id="sPct">0%</b><span data-t>completato</span></div>
+      <div class="stat" id="sEtaBox"><b id="sEta">—</b><span data-t>tempo rimanente</span></div>
+      <div class="stat badsec hidden" id="sBadBox"><b id="sBad">0</b><span data-t>settori illeggibili</span></div>
+    </div>
+    <button class="btn" id="btnPause"><span data-t>Pausa</span></button>
+    <button class="btn danger" id="btnStop" data-t>Interrompi</button>
+    <button class="btn primary hidden" id="btnResume" data-t>Riprendi scansione</button>
+  </div>
+  <div class="body">
+    <aside>
+      <h3 data-t>Tipo di file</h3>
+      <div id="fCats"></div>
+      <h3 data-t>Stato</h3>
+      <div id="fStatus"></div>
+      <h3 data-t>Origine</h3>
+      <label class="chk"><input type="checkbox" id="fNamed" checked><span data-t>Con nome originale</span><span class="n" id="nNamed"></span></label>
+      <label class="chk"><input type="checkbox" id="fDeep" checked><span data-t>Scansione profonda</span><span class="n" id="nDeep"></span></label>
+      <label class="chk"><input type="checkbox" id="fDup"><span data-t>Nascondi i doppioni</span><span class="n" id="nDup"></span></label>
+      <div id="treeBox" class="hidden"><h3 data-t>Cartelle</h3><div class="tree" id="fTree"></div></div>
+      <h3 data-t>Data</h3>
+      <div class="daterow"><span data-t>dal</span><input type="date" id="fFrom"></div>
+      <div class="daterow"><span data-t>al</span><input type="date" id="fTo"></div>
+      <div id="camBox" class="hidden"><h3 data-t>Fotocamera</h3><select id="fCam"></select></div>
+      <h3 data-t>Dimensione minima</h3>
+      <select id="fMin">
+        <option value="0" data-t>Qualsiasi</option>
+        <option value="10240" data-t>Oltre 10 KB</option>
+        <option value="102400" data-t>Oltre 100 KB</option>
+        <option value="1048576" data-t>Oltre 1 MB</option>
+        <option value="10485760" data-t>Oltre 10 MB</option>
+      </select>
+      <div class="legend">
+        <p><span class="pill ottimo" data-t>Ottimo</span> <span data-t>contenuto verificato o dati intatti.</span></p>
+        <p><span class="pill verificare" data-t>Da verificare</span> <span data-t>non è stato possibile controllarlo: guarda l'anteprima.</span></p>
+        <p><span class="pill parziale" data-t>Parziale</span> <span data-t>in parte sovrascritto o incompleto.</span></p>
+        <p><span class="pill sovrascritto" data-t>Sovrascritto</span> <span data-t>difficilmente recuperabile.</span></p>
+      </div>
+    </aside>
+    <div class="content">
+      <div class="toolbar">
+        <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="selAll" style="accent-color:var(--acc);width:16px;height:16px"><span data-t>Tutti</span></label>
+        <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="q" data-tp="Cerca per nome o cartella"></div>
+        <select id="sort">
+          <option value="dir" data-t>Cartella e nome</option>
+          <option value="name" data-t>Nome</option>
+          <option value="date" data-t>Data (più recenti)</option>
+          <option value="size" data-t>Dimensione (più grandi)</option>
+          <option value="status" data-t>Stato (migliori prima)</option>
+          <option value="found" data-t>Ordine di ritrovamento</option>
+        </select>
+        <div class="seg"><button id="vList" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></button><button id="vGrid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button></div>
+        <div class="sp"></div>
+        <span class="count" id="cnt"></span>
+      </div>
+      <div id="list"></div>
+    </div>
+    <div id="preview" class="hidden">
+      <div class="ph"><b id="pTitle"></b><button class="btn ghost" id="pClose">✕</button></div>
+      <div class="pv">
+        <div class="pvbox" id="pBox"></div>
+        <dl class="kv" id="pKv"></dl>
+        <div class="sthelp" id="pHelp"></div>
+        <div style="margin-top:12px"><label class="chk" style="padding-left:0"><input type="checkbox" id="pSel"><span data-t>Seleziona questo file per il recupero</span></label></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<div class="opts" id="opts">
+  <div class="wrap">
+    <div class="optrow"><b id="oDev" style="font-size:15px"></b><span class="est" id="oEst"></span></div>
+    <div id="oWarn" style="display:flex;flex-direction:column;gap:8px"></div>
+    <div class="modes" id="oModes">
+      <label class="mode sel" data-m="completa"><input type="radio" name="mode" value="completa" checked><div><b><span data-t>Completa</span> <span class="badge" style="background:var(--accbg);color:var(--acc2)" data-t>consigliata</span></b><small data-t>Prima i file cancellati con nome e cartella originali, poi tutto il disco alla ricerca di foto, video e documenti.</small></div></label>
+      <label class="mode" data-m="rapida"><input type="radio" name="mode" value="rapida"><div><b data-t>Rapida</b><small data-t>Solo i file cancellati di recente, con nomi e cartelle originali. Pochi secondi o minuti.</small></div></label>
+      <label class="mode" data-m="profonda"><input type="radio" name="mode" value="profonda"><div><b data-t>Profonda</b><small data-t>Ogni settore del disco, anche se formattato o danneggiato. Ritrova anche nomi e cartelle precedenti quando possibile.</small></div></label>
+    </div>
+    <div class="optrow">
+      <label id="oExistingL"><input type="checkbox" id="oExisting"><span data-t>Includi anche i file non cancellati (disco danneggiato o non leggibile)</span></label>
+      <div class="sp"></div>
+      <button class="btn" id="oCancel" data-t>Annulla</button>
+      <button class="btn primary" id="oStart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span data-t>Avvia scansione</span></button>
+    </div>
+  </div>
+</div>
+
+<div class="actionbar" id="abar">
+  <span id="aInfo"></span>
+  <button class="btn ghost" id="aClear" data-t>Deseleziona</button>
+  <button class="btn primary" id="aGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span data-t>Recupera i file selezionati</span></button>
+</div>
+
+<!-- recupero -->
+<div class="modal hidden" id="mRec">
+  <div class="dialog">
+    <div id="rForm">
+      <div class="dh" data-t>Dove vuoi salvare i file?</div>
+      <div class="db">
+        <div style="color:var(--ink2)" id="rSummary"></div>
+        <div class="field"><input id="rDest" spellcheck="false"><button class="btn" id="rBrowse" data-t>Sfoglia…</button></div>
+        <label class="chk" style="padding-left:0"><input type="checkbox" id="rKeep" checked><span data-t>Ricrea le cartelle originali (quando il percorso è noto)</span></label>
+        <div class="notice info" style="margin:12px 0 0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg><div data-t>Scegli una cartella su un disco diverso da quello che stai analizzando, ad esempio un disco esterno o un'altra chiavetta. Il programma blocca le destinazioni non sicure. Nella cartella verrà salvato anche un rapporto con l'elenco dei file.</div></div>
+        <div class="err hidden" id="rErr"></div>
+      </div>
+      <div class="df"><button class="btn" id="rCancel" data-t>Annulla</button><button class="btn primary" id="rGo" data-t>Recupera</button></div>
+    </div>
+    <div id="rProg" class="hidden">
+      <div class="dh" id="rpTitle"></div>
+      <div class="db">
+        <div class="big" id="rpCount">0</div>
+        <div style="color:var(--ink2);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="rpCur"></div>
+        <div class="bar"><i id="rpBar"></i></div>
+        <div class="errlist" id="rpErr"></div>
+      </div>
+      <div class="df"><button class="btn danger" id="rpStop" data-t>Interrompi</button><div class="sp"></div><button class="btn hidden" id="rpOpen" data-t>Apri cartella</button><button class="btn primary hidden" id="rpClose" data-t>Fatto</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- copia di sicurezza -->
+<div class="modal hidden" id="mImg">
+  <div class="dialog dlg-wide">
+    <div id="iForm">
+      <div class="dh" data-t>Copia di sicurezza di un disco</div>
+      <div class="db">
+        <p class="help" data-t>Usala quando il disco fa rumori strani, è molto lento o dà errori di lettura: il programma lo legge una sola volta, salta le zone difficili e ci torna alla fine. Poi potrai cercare i file nella copia senza affaticare il disco.</p>
+        <label class="help" data-t>Disco da copiare</label>
+        <select id="iDev" style="width:100%;padding:8px;border:1px solid var(--line2);border-radius:9px;margin:4px 0 12px"></select>
+        <label class="help" data-t>File di destinazione (su un altro disco, con spazio sufficiente)</label>
+        <div class="field"><input id="iDest" spellcheck="false"><button class="btn" id="iBrowse" data-t>Sfoglia…</button></div>
+        <p class="help" style="font-size:12px" data-t>Se interrompi la copia, puoi riprenderla scegliendo lo stesso disco e lo stesso file.</p>
+        <div class="err hidden" id="iErr"></div>
+      </div>
+      <div class="df"><button class="btn" id="iCancel" data-t>Annulla</button><button class="btn primary" id="iGo" data-t>Avvia la copia</button></div>
+    </div>
+    <div id="iProg" class="hidden">
+      <div class="dh" id="ipTitle"></div>
+      <div class="db">
+        <div style="color:var(--ink2);font-size:13px" id="ipDev"></div>
+        <div class="bar"><i id="ipBar"></i></div>
+        <div class="prog2">
+          <div><b id="ipDone">0</b><span data-t>copiati</span></div>
+          <div><b id="ipSpeed">—</b><span data-t>velocità</span></div>
+          <div><b id="ipEta">—</b><span data-t>tempo rimanente</span></div>
+          <div><b id="ipBad">0</b><span data-t>da rileggere</span></div>
+        </div>
+        <div id="ipMsg" class="okmsg hidden"></div>
+      </div>
+      <div class="df"><button class="btn danger" id="ipStop" data-t>Interrompi</button><button class="btn" id="ipPause" data-t>Pausa</button><div class="sp"></div><button class="btn hidden" id="ipClose" data-t>Chiudi</button><button class="btn primary hidden" id="ipScan" data-t>Cerca i file nella copia</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- riparazione video -->
+<div class="modal hidden" id="mRep">
+  <div class="dialog dlg-wide">
+    <div id="vForm">
+      <div class="dh" data-t>Ripara un video</div>
+      <div class="db">
+        <div class="help"><span data-t>Serve anche un video sano girato con lo stesso dispositivo e le stesse impostazioni (risoluzione e fotogrammi al secondo): da quello il programma copia i parametri mancanti.</span>
+          <ol><li data-t>Scegli il video che non si apre.</li><li data-t>Scegli un video di riferimento che funziona.</li><li data-t>Il video riparato verrà salvato accanto all'originale. Formati supportati: H.264 e H.265 (HEVC). L'audio non può essere ricostruito.</li></ol></div>
+        <label class="help" data-t>Video danneggiato</label>
+        <div class="field"><input id="vBroken" spellcheck="false"><button class="btn" id="vBrokenB" data-t>Sfoglia…</button></div>
+        <label class="help" data-t>Video di riferimento (sano)</label>
+        <div class="field"><input id="vRef" spellcheck="false"><button class="btn" id="vRefB" data-t>Sfoglia…</button></div>
+        <div class="err hidden" id="vErr"></div>
+        <div class="okmsg hidden" id="vOk"></div>
+        <div class="bar hidden" id="vBar"><i></i></div>
+      </div>
+      <div class="df"><button class="btn" id="vClose" data-t>Chiudi</button><div class="sp"></div><button class="btn hidden" id="vOpen" data-t>Apri cartella</button><button class="btn primary" id="vGo" data-t>Ripara</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- file immagine -->
+<div class="modal hidden" id="mOpenImg">
+  <div class="dialog">
+    <div class="dh" data-t>Apri un file immagine del disco</div>
+    <div class="db">
+      <p class="help" data-t>Formati supportati: .img, .dd, .bin, .raw, .iso, .vhd e .vhdx (anche dinamici).</p>
+      <div class="field"><input id="oiPath" spellcheck="false"><button class="btn" id="oiBrowse" data-t>Sfoglia…</button></div>
+      <div class="err hidden" id="oiErr"></div>
+    </div>
+    <div class="df"><button class="btn" id="oiCancel" data-t>Annulla</button><button class="btn primary" id="oiGo" data-t>Apri</button></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const T = new URLSearchParams(location.search).get('t') || '';
+const $ = id => document.getElementById(id);
+const api = async (path, body) => {
+  const r = await fetch(path, {method: body ? 'POST' : 'GET', headers: {'X-Token': T, 'Content-Type': 'application/json'}, body: body ? JSON.stringify(body) : undefined});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(tx(j.error || ('Errore ' + r.status)));
+  return j;
+};
+
+// ---------- lingua ----------
+let LANG = 'it';
+try { LANG = localStorage.getItem('rf-lang') || (navigator.language || 'it').slice(0, 2); } catch (e) {}
+if (LANG !== 'en') LANG = 'it';
+const EN = {
+  'Dispositivo': 'Device', 'Scansione': 'Scan', 'Recupero': 'Recovery', 'Cambia dispositivo': 'Change device', 'Aiuto': 'Help',
+  'Esporta registro diagnostico': 'Export diagnostic log', 'Controlla aggiornamenti': 'Check for updates', 'Esci da RecuperaFile': 'Quit RecuperaFile',
+  'Più tardi': 'Later', 'Aggiorna ora': 'Update now',
+  'Da dove vuoi recuperare i file?': 'Where do you want to recover files from?',
+  'Scegli la chiavetta, la scheda di memoria o il disco su cui si trovavano le foto, i video o i documenti persi.': 'Choose the USB stick, memory card or disk that held the lost photos, videos or documents.',
+  'Prima di tutto: non salvare più nulla sul dispositivo da recuperare.': 'First of all: do not save anything else on the device you want to recover.',
+  'Ogni nuovo file (foto, download, installazioni) può sovrascrivere proprio i dati cancellati. I file recuperati andranno salvati su un altro disco.': 'Every new file (photos, downloads, installs) can overwrite the deleted data. Recovered files will be saved to a different disk.',
+  'Scansioni salvate': 'Saved scans', 'riapri i risultati o riprendi una scansione interrotta': 'reopen results or resume an interrupted scan',
+  'Unità': 'Drives', 'chiavette, schede SD, dischi esterni e interni': 'USB sticks, SD cards, external and internal disks', 'Aggiorna elenco': 'Refresh list',
+  'Dischi fisici': 'Physical disks', "usali se l'unità non compare più, chiede di essere formattata o se le partizioni sono sparite": 'use these if the drive no longer appears, asks to be formatted or its partitions are gone',
+  'Altre fonti': 'Other sources', 'Strumenti': 'Tools',
+  'Copia di sicurezza di un disco': 'Safety copy of a disk',
+  'Per dischi che si stanno guastando: legge tutto una sola volta e salva un file immagine da analizzare con calma.': 'For failing disks: reads everything once and saves an image file you can analyse safely.',
+  'Ripara un video': 'Repair a video',
+  'Per video MP4/MOV che non si aprono perché la registrazione si è interrotta o il file è incompleto.': "For MP4/MOV videos that won't open because recording stopped or the file is incomplete.",
+  'file trovati': 'files found', 'completato': 'complete', 'tempo rimanente': 'time left', 'settori illeggibili': 'unreadable sectors',
+  'Pausa': 'Pause', 'Continua': 'Continue', 'Interrompi': 'Stop', 'Riprendi scansione': 'Resume scan',
+  'Tipo di file': 'File type', 'Stato': 'Status', 'Origine': 'Source', 'Con nome originale': 'With original name', 'Scansione profonda': 'Deep scan',
+  'Nascondi i doppioni': 'Hide duplicates', 'Cartelle': 'Folders', 'Data': 'Date', 'dal': 'from', 'al': 'to', 'Fotocamera': 'Camera',
+  'Dimensione minima': 'Minimum size', 'Qualsiasi': 'Any', 'Oltre 10 KB': 'Over 10 KB', 'Oltre 100 KB': 'Over 100 KB', 'Oltre 1 MB': 'Over 1 MB', 'Oltre 10 MB': 'Over 10 MB',
+  'Ottimo': 'Good', 'Da verificare': 'To check', 'Parziale': 'Partial', 'Sovrascritto': 'Overwritten', 'Non cancellato': 'Not deleted',
+  'contenuto verificato o dati intatti.': 'content verified or data intact.', "non è stato possibile controllarlo: guarda l'anteprima.": "couldn't be checked: look at the preview.",
+  'in parte sovrascritto o incompleto.': 'partly overwritten or incomplete.', 'difficilmente recuperabile.': 'unlikely to be recoverable.',
+  'Tutti': 'All', 'Cerca per nome o cartella': 'Search by name or folder', 'Cartella e nome': 'Folder and name', 'Nome': 'Name',
+  'Data (più recenti)': 'Date (newest)', 'Dimensione (più grandi)': 'Size (largest)', 'Stato (migliori prima)': 'Status (best first)', 'Ordine di ritrovamento': 'Order found',
+  'Seleziona questo file per il recupero': 'Select this file for recovery',
+  'Completa': 'Full', 'consigliata': 'recommended', 'Rapida': 'Quick', 'Profonda': 'Deep',
+  'Prima i file cancellati con nome e cartella originali, poi tutto il disco alla ricerca di foto, video e documenti.': 'First deleted files with original names and folders, then the whole disk for photos, videos and documents.',
+  'Solo i file cancellati di recente, con nomi e cartelle originali. Pochi secondi o minuti.': 'Only recently deleted files, with original names and folders. Seconds or minutes.',
+  'Ogni settore del disco, anche se formattato o danneggiato. Ritrova anche nomi e cartelle precedenti quando possibile.': 'Every sector of the disk, even if formatted or damaged. Also finds previous names and folders when possible.',
+  'Includi anche i file non cancellati (disco danneggiato o non leggibile)': 'Also include files that were not deleted (damaged or unreadable disk)',
+  'Annulla': 'Cancel', 'Avvia scansione': 'Start scan', 'Deseleziona': 'Clear selection', 'Recupera i file selezionati': 'Recover selected files',
+  'Dove vuoi salvare i file?': 'Where do you want to save the files?', 'Sfoglia…': 'Browse…',
+  'Ricrea le cartelle originali (quando il percorso è noto)': 'Recreate the original folders (when the path is known)',
+  "Scegli una cartella su un disco diverso da quello che stai analizzando, ad esempio un disco esterno o un'altra chiavetta. Il programma blocca le destinazioni non sicure. Nella cartella verrà salvato anche un rapporto con l'elenco dei file.": 'Choose a folder on a disk other than the one being analysed, such as an external disk or another USB stick. Unsafe destinations are blocked. A report listing the files is also saved in the folder.',
+  'Recupera': 'Recover', 'Apri cartella': 'Open folder', 'Fatto': 'Done', 'Chiudi': 'Close',
+  "Usala quando il disco fa rumori strani, è molto lento o dà errori di lettura: il programma lo legge una sola volta, salta le zone difficili e ci torna alla fine. Poi potrai cercare i file nella copia senza affaticare il disco.": 'Use it when the disk makes strange noises, is very slow or gives read errors: it reads the disk once, skips difficult areas and returns to them at the end. You can then search the copy without stressing the disk.',
+  'Disco da copiare': 'Disk to copy', 'File di destinazione (su un altro disco, con spazio sufficiente)': 'Destination file (on another disk with enough space)',
+  'Se interrompi la copia, puoi riprenderla scegliendo lo stesso disco e lo stesso file.': 'If you stop the copy, you can resume it by choosing the same disk and file.',
+  'Avvia la copia': 'Start copy', 'copiati': 'copied', 'velocità': 'speed', 'da rileggere': 'to re-read', 'Cerca i file nella copia': 'Search files in the copy',
+  'Serve anche un video sano girato con lo stesso dispositivo e le stesse impostazioni (risoluzione e fotogrammi al secondo): da quello il programma copia i parametri mancanti.': 'You also need a working video recorded with the same device and settings (resolution and frame rate): the missing parameters are copied from it.',
+  'Scegli il video che non si apre.': "Choose the video that won't open.", 'Scegli un video di riferimento che funziona.': 'Choose a working reference video.',
+  "Il video riparato verrà salvato accanto all'originale. Formati supportati: H.264 e H.265 (HEVC). L'audio non può essere ricostruito.": 'The repaired video is saved next to the original. Supported: H.264 and H.265 (HEVC). Audio cannot be rebuilt.',
+  'Video danneggiato': 'Damaged video', 'Video di riferimento (sano)': 'Reference video (working)', 'Ripara': 'Repair',
+  'Apri un file immagine del disco': 'Open a disk image file', 'Formati supportati: .img, .dd, .bin, .raw, .iso, .vhd e .vhdx (anche dinamici).': 'Supported formats: .img, .dd, .bin, .raw, .iso, .vhd and .vhdx (dynamic too).', 'Apri': 'Open',
+  'Tutti i file': 'All files', 'Foto': 'Photos', 'Video': 'Videos', 'Documenti': 'Documents', 'Audio e archivi': 'Audio and archives',
+};
+Object.assign(EN, {"Ricerca dei dispositivi…": "Looking for devices…", "Nessuna unità trovata. Collega il dispositivo e premi «Aggiorna elenco».": "No drives found. Connect the device and click “Refresh list”.", "Nessun disco fisico trovato.": "No physical disks found.", "Disco di Windows": "Windows disk", "Rimovibile": "Removable", "Disco guasto": "Failing disk", "Disco in difficoltà": "Disk in trouble", "Apri un file immagine…": "Open an image file…", "copie di dischi .img, .dd, .vhd, .vhdx": "disk copies .img, .dd, .vhd, .vhdx", "Versioni precedenti di Windows": "Windows previous versions", "copie shadow trovate:": "shadow copies found:", "cerca le copie shadow (punti di ripristino)": "look for shadow copies (restore points)", "Ricerca delle versioni precedenti…": "Looking for previous versions…", "Nessuna versione precedente (copia shadow) disponibile su questo computer.": "No previous versions (shadow copies) available on this computer.", "La scansione profonda richiederà circa": "The deep scan will take about", "(dipende dalla velocità del dispositivo).": "(depends on the device speed).", "Verranno mostrati i file presenti in questa versione precedente che oggi non ci sono più o sono stati modificati.": "You will see files from this previous version that no longer exist today or have changed.", "Questo disco potrebbe guastarsi durante la scansione.": "This disk might fail during the scan.", "Ti consigliamo di farne prima una copia di sicurezza (Strumenti → Copia di sicurezza di un disco) e di cercare i file nella copia.": "We recommend making a safety copy first (Tools → Safety copy of a disk) and searching the copy.", "È un SSD con TRIM attivo.": "This is an SSD with TRIM enabled.", "Sugli SSD Windows comunica al disco quali dati sono stati cancellati e il disco li azzera da solo, di solito entro pochi minuti: il recupero di file cancellati da tempo spesso non è possibile. Vale comunque la pena provare, soprattutto se il disco è stato formattato da poco.": "On SSDs Windows tells the disk which data was deleted and the disk erases it by itself, usually within minutes: recovering files deleted a while ago is often impossible. It is still worth trying, especially if the disk was formatted recently.", "Questo è il disco su cui è installato Windows, che scrive di continuo nuovi dati: prima recuperi, meglio è. Salva i file recuperati su un disco esterno o su una chiavetta.": "This is the disk Windows is installed on, which writes new data all the time: the sooner you recover, the better. Save recovered files to an external disk or USB stick.", "scansione interrotta al": "scan stopped at", "Apri risultati": "Open results", "Riprendi": "Resume", "Elimina": "Delete", "Eliminare questa scansione salvata? I file sul disco non vengono toccati.": "Delete this saved scan? Files on the disk are not touched.", "La scansione è in corso. Vuoi interromperla e scegliere un altro dispositivo? Potrai riprenderla dalle scansioni salvate.": "A scan is running. Stop it and choose another device? You can resume it from saved scans.", "Interrompere la scansione? Potrai recuperare i file trovati finora o riprenderla in seguito.": "Stop the scan? You can recover the files found so far or resume it later.", "Tutte": "All", "Tutte le cartelle": "All folders", "(cartella principale)": "(top folder)", "nome incompleto": "incomplete name", "ricostruito": "rebuilt", "doppione": "duplicate", "di": "of", "Ricerca in corso…": "Searching…", "I file compariranno qui man mano che vengono trovati.": "Files will appear here as they are found.", "Nessun file corrisponde ai filtri": "No files match the filters", "Prova a cambiare tipo, stato, cartella, data o testo di ricerca.": "Try changing type, status, folder, date or search text.", "Nessun file trovato": "No files found", "Prova con la scansione completa o profonda: trova anche i file di dischi formattati.": "Try the full or deep scan: it also finds files on formatted disks.", "Il dispositivo potrebbe essere stato sovrascritto, oppure è un SSD con TRIM attivo.": "The device may have been overwritten, or it is an SSD with TRIM enabled.", "Dimensione": "Size", "file selezionato": "file selected", "file selezionati": "files selected", "Anteprima non mostrata: i dati di questo file risultano sovrascritti.": "Preview not shown: this file’s data is overwritten.", "Impossibile mostrare l'immagine: il file potrebbe essere danneggiato.": "Unable to show the image: the file may be damaged.", "Anteprima non disponibile per questo file. Recuperalo e aprilo con il tuo programma di fotoritocco.": "Preview not available for this file. Recover it and open it with your photo editor.", "Anteprima video non disponibile per questo formato o codifica. Recupera il file e aprilo con il tuo lettore video.": "Video preview not available for this format or codec. Recover the file and open it with your video player.", "Anteprima non disponibile.": "Preview not available.", "Le foto HEIC (iPhone) non si possono mostrare qui. Dopo il recupero si aprono con l'app Foto di Windows (potrebbe servire l'estensione gratuita «HEIF» dal Microsoft Store).": "HEIC photos (iPhone) cannot be shown here. After recovery they open in the Windows Photos app (you may need the free “HEIF” extension from the Microsoft Store).", "Anteprima non disponibile per i file": "Preview not available for", "Recupera il file e aprilo con il programma abituale.": "Recover the file and open it with your usual program.", "Posizione": "Location", "Nota": "Note", "Doppioni": "Duplicates", "nome non originale": "not the original name", "sconosciuta (trovato con la scansione profonda)": "unknown (found by deep scan)", "esistono altre copie identiche di questo file": "there are other identical copies of this file", "In pausa": "Paused", "Preparazione…": "Preparing…", "Scansione completata in": "Scan completed in", "Seleziona i file e premi «Recupera».": "Select the files and click “Recover”.", "file da recuperare": "files to recover", "in totale.": "in total.", "Recupero in corso…": "Recovering…", "Sto salvando:": "Saving:", "Salvati in:": "Saved in:", "Recupero interrotto": "Recovery stopped", "Recupero completato con alcuni errori": "Recovery completed with some errors", "Recupero completato": "Recovery completed", "file recuperato": "file recovered", "file recuperati": "files recovered", "Copia in corso: lettura principale": "Copying: main pass", "Copia in corso: rilettura delle zone difficili": "Copying: re-reading difficult areas", "Copia completata": "Copy completed", "Copia interrotta": "Copy stopped", "Salvato in:": "Saved in:", "Registro salvato in:": "Log saved in:", "È disponibile RecuperaFile": "RecuperaFile is available:", "Puoi aggiornare con un clic: il programma si riavvierà.": "You can update with one click: the program will restart.", "Scaricalo dalla pagina ufficiale.": "Download it from the official page.", "Apri la pagina": "Open page", "Impossibile controllare gli aggiornamenti:": "Unable to check for updates:", "Stai usando la versione più recente.": "You are using the latest version.", "La scansione in corso verrà interrotta (potrai riprenderla). Aggiornare ora?": "The running scan will be stopped (you can resume it). Update now?", "Download dell'aggiornamento…": "Downloading update…", "Aggiornamento installato: RecuperaFile si sta riavviando…": "Update installed: RecuperaFile is restarting…", "La scansione è in corso. Vuoi davvero uscire? Potrai riprenderla dalle scansioni salvate.": "A scan is running. Quit anyway? You can resume it from saved scans.", "RecuperaFile è stato chiuso.": "RecuperaFile has been closed.", "Puoi chiudere questa finestra.": "You can close this window."});
+const t = s => (LANG === 'en' && EN[s]) || s;
+// messaggi del programma (generati dal server in italiano)
+const TXEN = [
+  [/^Lettura delle partizioni…$/, 'Reading partitions…'],
+  [/^Analisi del file system (\S+)(?: \(partizione (\d+) di (\d+)\))?…$/, (m, a, b, c) => 'Analysing ' + a + ' file system' + (b ? ' (partition ' + b + ' of ' + c + ')' : '') + '…'],
+  [/^Ricerca di partizioni perse…$/, 'Looking for lost partitions…'],
+  [/^Scansione profonda: ricerca di foto, video e documenti…$/, 'Deep scan: searching for photos, videos and documents…'],
+  [/^Analisi della partizione ritrovata (\d+) \((.+)\)…$/, 'Analysing recovered partition $1 ($2)…'],
+  [/^Ricostruzione di nomi e cartelle…$/, 'Rebuilding names and folders…'],
+  [/^Verifica dei file trovati \((\d+) di (\d+)\)…$/, 'Checking found files ($1 of $2)…'],
+  [/^Lettura del journal ext…$/, 'Reading ext journal…'],
+  [/^Confronto con i file attuali di (.+)…$/, 'Comparing with current files on $1…'],
+  [/^immagine verificata$/, 'image verified'], [/^immagine leggibile circa al (\d+)%$/, 'image readable to about $1%'],
+  [/^dati dell'immagine non validi$/, 'invalid image data'], [/^intestazione dell'immagine non valida$/, 'invalid image header'],
+  [/^il contenuto non corrisponde al tipo di file$/, 'content does not match the file type'], [/^file incompleto$/, 'incomplete file'],
+  [/^file incompleto o frammentato$/, 'incomplete or fragmented file'], [/^contenuto verificato$/, 'content verified'], [/^struttura verificata$/, 'structure verified'],
+  [/^ricostruita da (\d+) frammenti$/, 'rebuilt from $1 fragments'], [/^il file contiene solo zeri$/, 'the file contains only zeros'],
+  [/^trovato in una MFT precedente \(disco formattato\)$/, 'found in a previous MFT (formatted disk)'],
+  [/^trovato in una cartella precedente \(disco formattato\)$/, 'found in a previous folder (formatted disk)'],
+  [/^trovato in una cartella precedente$/, 'found in a previous folder'], [/^posizione ritrovata nel journal$/, 'location found in the journal'],
+  [/^partizione persa ritrovata$/, 'recovered lost partition'], [/^ancora nel Cestino$/, 'still in the Recycle Bin'], [/^era nel Cestino: (.+)$/, 'was in the Recycle Bin: $1'],
+  [/^recuperato saltando i cluster occupati$/, 'recovered skipping used clusters'], [/^non più presente sul disco attuale$/, 'no longer on the current disk'],
+  [/^versione precedente \(il file attuale è diverso\)$/, 'previous version (current file differs)'],
+  [/^il video è incompleto: manca la parte finale$/, 'the video is incomplete: the end is missing'], [/^indice del video mancante$/, 'video index missing'],
+  [/^Scansione interrotta\. .*/, 'Scan stopped. You can recover the files found so far or resume it later.'],
+  [/^la cartella scelta si trova sullo stesso disco.*/i, 'The chosen folder is on the same disk you are analysing: saving there could overwrite the data you want to recover. Choose another disk or a USB stick.'],
+  [/^spazio insufficiente.*: servono (.+), disponibili (.+)$/i, 'Not enough space: $1 needed, $2 available'],
+  [/^Cartella ritrovata (\d+)/, 'Recovered folder $1'], [/^Cestino(?=\\|$)/, 'Recycle Bin'],
+  [/^Versione precedente di (.+) del (.+)$/, 'Previous version of $1 from $2'],
+];
+function tx(s) {
+  if (LANG !== 'en' || !s) return s;
+  return s.split(' · ').map(p => { for (const [re, rep] of TXEN) if (re.test(p)) return p.replace(re, rep); return p; }).join(' · ');
+}
+function applyLang() {
+  document.documentElement.lang = LANG; $('lang').value = LANG;
+  document.querySelectorAll('[data-t]').forEach(e => { if (!e.dataset.it) e.dataset.it = e.textContent; e.textContent = t(e.dataset.it); });
+  document.querySelectorAll('[data-tp]').forEach(e => { e.placeholder = t(e.dataset.tp); });
+}
+$('lang').onchange = () => { LANG = $('lang').value; try { localStorage.setItem('rf-lang', LANG); } catch (e) {} applyLang(); renderDevices(); renderSessions(); renderFilters(); rowCache.clear(); cardCache.clear(); dirty = true; if (active) openPreview(active); };
+
+const nf = () => new Intl.NumberFormat(LANG === 'en' ? 'en-GB' : 'it-IT');
+const loc = () => LANG === 'en' ? 'en-GB' : 'it-IT';
+function fmtSize(n) {
+  if (n < 1000) return nf().format(n) + ' B';
+  const u = ['KB', 'MB', 'GB', 'TB']; let i = -1;
+  do { n /= 1000; i++; } while (n >= 1000 && i < u.length - 1);
+  return n.toLocaleString(loc(), {maximumFractionDigits: n < 10 ? 1 : 0}) + ' ' + u[i];
+}
+function fmtTime(s) {
+  if (!isFinite(s) || s <= 0) return '—';
+  if (s < 60) return Math.ceil(s) + ' s';
+  if (s < 3600) return Math.round(s / 60) + ' min';
+  const h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60);
+  return h + ' h ' + (m ? m + ' min' : '');
+}
+const fmtDate = ms => ms ? new Date(ms).toLocaleString(loc(), {day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'}) : '—';
+function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+function toast(msg) { const x = el('div', 'toast', msg); document.body.append(x); setTimeout(() => x.remove(), 5000); }
+const show = (id, on) => $(id).classList.toggle('hidden', !on);
+
+const ICON = {
+  usb: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="7" y="9" width="10" height="13" rx="2"/><path d="M9 9V3h6v6M11 5h.01M13 5h.01"/></svg>',
+  sd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 2h8l4 4v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M9 6v3M12 6v3M15 6v3"/></svg>',
+  hdd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="11" r="4"/><path d="M12 11l3 6M6 17h.01"/></svg>',
+  ssd: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h4v6H7zM14 9h3M14 12h3M14 15h3"/></svg>',
+  disk: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>',
+  image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><ellipse cx="12" cy="14" rx="4" ry="1.6"/><path d="M8 14v3c0 .9 1.8 1.6 4 1.6s4-.7 4-1.6v-3"/></svg>',
+  shadow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 8v4l3 2"/></svg>',
+  all: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>',
+  foto: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>',
+  video: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="14" height="14" rx="2"/><path d="M16 10l6-3v10l-6-3z"/></svg>',
+  documenti: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>',
+  altro: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>',
+};
+const CATS = [['all', 'Tutti i file'], ['foto', 'Foto'], ['video', 'Video'], ['documenti', 'Documenti'], ['altro', 'Audio e archivi']];
+const STATUS = [['ottimo', 'Ottimo'], ['verificare', 'Da verificare'], ['parziale', 'Parziale'], ['sovrascritto', 'Sovrascritto'], ['integro', 'Non cancellato']];
+const STHELP = {
+  ottimo: ["Il contenuto del file è stato verificato oppure i suoi dati non risultano sovrascritti: dovrebbe aprirsi correttamente.", 'The file content was verified or its data is not overwritten: it should open correctly.'],
+  verificare: ["Non è stato possibile verificare il contenuto di questo tipo di file. Controllalo con l'anteprima o dopo il recupero.", "This file type couldn't be verified. Check it with the preview or after recovery."],
+  parziale: ['Una parte dei dati è stata riutilizzata da altri file, oppure il file è incompleto: potrebbe aprirsi solo in parte.', 'Part of the data was reused by other files, or the file is incomplete: it may open only partially.'],
+  sovrascritto: ['Lo spazio occupato dal file è stato riutilizzato da altri dati: difficilmente si aprirà.', 'The space used by this file was reused by other data: it is unlikely to open.'],
+  integro: ['Questo file non è stato cancellato ed è ancora presente sul dispositivo.', 'This file was not deleted and is still on the device.'],
+};
+const stLabel = k => t(STATUS.find(s => s[0] === k)[1]);
+const PREVIEW_IMG = new Set(['jpg', 'jpeg', 'jpe', 'jfif', 'png', 'gif', 'bmp', 'webp', 'avif', 'ico', 'insp']);
+const RAW_IMG = new Set(['cr2', 'cr3', 'nef', 'nrw', 'arw', 'srf', 'sr2', 'dng', 'orf', 'rw2', 'pef', 'srw', 'raf', 'x3f', '3fr', 'erf', 'kdc', 'mrw', 'tif', 'tiff', 'psd']);
+const PREVIEW_VID = new Set(['mp4', 'm4v', 'mov', 'webm', 'insv', 'lrv']);
+const PREVIEW_AUD = new Set(['mp3', 'wav', 'm4a', 'ogg', 'opus', 'flac']);
+const PREVIEW_TXT = new Set(['txt', 'csv', 'md']);
+
+// ---------- stato ----------
+let devices = [], shadows = [], images = [], selDev = null, items = [], byId = new Map(), sel = new Set(), active = null, sessions = [];
+let filt = {cat: 'all', st: new Set(['ottimo', 'verificare', 'parziale', 'sovrascritto', 'integro']), named: true, deep: true, dup: false, min: 0, q: '', dir: null, from: 0, to: 0, cam: ''};
+let view = 'list', sortBy = 'dir', shown = 0, filtered = [], scanState = 'idle', lastScan = null, lastRev = 0, defaultDest = '';
+let rowCache = new Map(), cardCache = new Map(), dirty = true, lastRender = 0;
+
+// ---------- dispositivi ----------
+function devIcon(d) {
+  if (d.kind === 'image') return ICON.image;
+  if (d.kind === 'shadow') return ICON.shadow;
+  if (d.kind === 'disk') return ICON.disk;
+  if (d.bus === 'SD' || d.bus === 'MMC') return ICON.sd;
+  if (d.bus === 'USB' && d.removable) return ICON.usb;
+  if (d.ssd) return ICON.ssd;
+  return d.removable ? ICON.usb : ICON.hdd;
+}
+async function loadDevices() {
+  $('gVol').innerHTML = $('gDisk').innerHTML = '';
+  $('gVol').append(el('div', 'empty', t('Ricerca dei dispositivi…')));
+  try {
+    const r = await api('/api/devices');
+    devices = r.devices; defaultDest = r.defaultDest || '';
+    if (!$('rDest').value) $('rDest').value = defaultDest;
+  } catch (e) { devices = []; toast(e.message); }
+  renderDevices();
+  loadSessions();
+}
+function devCard(d) {
+  const b = el('button', 'dev' + (selDev && selDev.id === d.id ? ' sel' : ''));
+  const ic = el('div', 'ic'); ic.innerHTML = devIcon(d);
+  const tx2 = el('div'); tx2.append(el('div', 't', tx(d.title)));
+  const sub = [fmtSize(d.size)];
+  if ((d.kind === 'volume' || d.kind === 'image') && d.fs) sub.push(d.fs);
+  if (d.bus) sub.push(d.bus);
+  if (d.kind === 'volume' && d.model) sub.push(d.model);
+  tx2.append(el('div', 's', sub.join(' · ')));
+  const bd = el('div', 'badges');
+  if (d.system) bd.append(el('span', 'badge sys', t('Disco di Windows')));
+  if (d.ssd) bd.append(el('span', 'badge ssd', 'SSD'));
+  if (d.removable) bd.append(el('span', 'badge', t('Rimovibile')));
+  if (d.health === 'guasto') bd.append(el('span', 'badge health', t('Disco guasto')));
+  else if (d.health === 'attenzione') bd.append(el('span', 'badge warnh', t('Disco in difficoltà')));
+  if (bd.children.length) tx2.append(bd);
+  b.append(ic, tx2);
+  b.onclick = () => pickDevice(d);
+  return b;
+}
+function renderDevices() {
+  for (const [gid, kind] of [['gVol', 'volume'], ['gDisk', 'disk']]) {
+    const g = $(gid); g.innerHTML = '';
+    const list = devices.filter(d => d.kind === kind);
+    if (!list.length) g.append(el('div', 'empty', kind === 'volume' ? t("Nessuna unità trovata. Collega il dispositivo e premi «Aggiorna elenco».") : t('Nessun disco fisico trovato.')));
+    for (const d of list) g.append(devCard(d));
+  }
+  const go = $('gOther'); go.innerHTML = '';
+  for (const d of images.concat(shadows)) go.append(devCard(d));
+  const add = el('button', 'dev'); add.innerHTML = '<div class="ic">' + ICON.image + '</div>';
+  const at = el('div'); at.append(el('div', 't', t('Apri un file immagine…')), el('div', 's', t('copie di dischi .img, .dd, .vhd, .vhdx'))); add.append(at);
+  add.onclick = () => { $('oiErr').classList.add('hidden'); show('mOpenImg', true); };
+  go.append(add);
+  const sh = el('button', 'dev'); sh.innerHTML = '<div class="ic">' + ICON.shadow + '</div>';
+  const st = el('div'); st.append(el('div', 't', t('Versioni precedenti di Windows')), el('div', 's', shadows.length ? t('copie shadow trovate:') + ' ' + shadows.length : t('cerca le copie shadow (punti di ripristino)'))); sh.append(st);
+  sh.onclick = loadShadows;
+  go.append(sh);
+}
+async function loadShadows() {
+  toast(t('Ricerca delle versioni precedenti…'));
+  try {
+    const r = await api('/api/shadows'); shadows = r.shadows || [];
+    if (!shadows.length) toast(t('Nessuna versione precedente (copia shadow) disponibile su questo computer.'));
+  } catch (e) { toast(e.message); }
+  renderDevices();
+}
+function pickDevice(d) {
+  selDev = d; renderDevices();
+  $('oDev').textContent = tx(d.title) + ' — ' + fmtSize(d.size);
+  const speed = d.kind === 'image' ? 300e6 : (d.bus === 'USB' || d.bus === 'SD' || d.bus === 'MMC') ? 30e6 : d.ssd ? 350e6 : 110e6;
+  $('oEst').textContent = d.kind === 'shadow' ? '' : t('La scansione profonda richiederà circa') + ' ' + fmtTime(d.size / speed) + ' ' + t('(dipende dalla velocità del dispositivo).');
+  const w = $('oWarn'); w.innerHTML = '';
+  const shadow = d.kind === 'shadow';
+  show('oModes', !shadow); show('oExistingL', !shadow);
+  if (shadow) w.append(noticeEl('info', t('Verranno mostrati i file presenti in questa versione precedente che oggi non ci sono più o sono stati modificati.')));
+  if (d.health === 'guasto' || d.health === 'attenzione') {
+    w.append(noticeEl('warn', '<b>' + t('Questo disco potrebbe guastarsi durante la scansione.') + '</b> ' + t('Ti consigliamo di farne prima una copia di sicurezza (Strumenti → Copia di sicurezza di un disco) e di cercare i file nella copia.') + (d.healthNote ? '<br><small>' + d.healthNote + '</small>' : '')));
+  }
+  if (d.ssd && d.trim) w.append(noticeEl('warn', '<b>' + t('È un SSD con TRIM attivo.') + '</b> ' + t("Sugli SSD Windows comunica al disco quali dati sono stati cancellati e il disco li azzera da solo, di solito entro pochi minuti: il recupero di file cancellati da tempo spesso non è possibile. Vale comunque la pena provare, soprattutto se il disco è stato formattato da poco.")));
+  if (d.system) w.append(noticeEl('info', t("Questo è il disco su cui è installato Windows, che scrive di continuo nuovi dati: prima recuperi, meglio è. Salva i file recuperati su un disco esterno o su una chiavetta.")));
+  if (d.model && d.kind === 'image') w.append(noticeEl('warn', d.model));
+  $('opts').classList.add('show');
+}
+function noticeEl(kind, html) {
+  const n = el('div', 'notice' + (kind === 'info' ? ' info' : '')); n.style.margin = '0';
+  n.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg><div></div>';
+  n.lastChild.innerHTML = html; return n;
+}
+document.querySelectorAll('.mode').forEach(m => m.onclick = () => {
+  document.querySelectorAll('.mode').forEach(x => x.classList.toggle('sel', x === m));
+  m.querySelector('input').checked = true;
+});
+$('oCancel').onclick = () => { $('opts').classList.remove('show'); selDev = null; renderDevices(); };
+$('btnRefresh').onclick = loadDevices;
+$('oStart').onclick = async () => {
+  const mode = document.querySelector('input[name=mode]:checked').value;
+  $('oStart').disabled = true;
+  try {
+    await api('/api/scan', {id: selDev.id, mode, existing: $('oExisting').checked});
+    resetResults(); showResults(); poll();
+  } catch (e) { toast(e.message); }
+  $('oStart').disabled = false;
+};
+function resetResults() {
+  items = []; byId = new Map(); sel.clear(); active = null; rowCache.clear(); cardCache.clear(); lastRev = 0; filt.dir = null; filt.cam = '';
+  $('preview').classList.add('hidden');
+}
+
+// ---------- file immagine ----------
+$('oiCancel').onclick = () => show('mOpenImg', false);
+$('oiBrowse').onclick = async () => { try { const r = await api('/api/pickfile', {kind: 'image'}); if (r.path) $('oiPath').value = r.path; } catch (e) { toast(e.message); } };
+$('oiGo').onclick = async () => {
+  try {
+    const r = await api('/api/openimage', {path: $('oiPath').value});
+    images = images.filter(x => x.id !== r.device.id).concat([r.device]);
+    show('mOpenImg', false); renderDevices(); pickDevice(r.device);
+  } catch (e) { $('oiErr').textContent = e.message; show('oiErr', true); }
+};
+
+// ---------- sessioni salvate ----------
+async function loadSessions() {
+  try { sessions = (await api('/api/sessions')).sessions || []; } catch (e) { sessions = []; }
+  renderSessions();
+}
+function renderSessions() {
+  const g = $('gSess'); g.innerHTML = '';
+  show('secSess', sessions.length > 0);
+  for (const s of sessions.slice(0, 8)) {
+    const r = el('div', 'srow');
+    const tt = el('div', 't'); tt.append(el('b', '', tx(s.device) + ' — ' + fmtSize(s.size)));
+    const incomplete = s.mode !== 'rapida' && s.progress < 1;
+    tt.append(el('span', '', fmtDate(s.saved) + ' · ' + nf().format(s.found) + ' ' + t('file trovati') + (incomplete ? ' · ' + t('scansione interrotta al') + ' ' + Math.round(s.progress * 100) + '%' : '')));
+    const mb = el('div', 'minibar'); const mi = el('i'); mi.style.width = Math.round(s.progress * 100) + '%'; mb.append(mi);
+    const open = el('button', 'linkbtn', t('Apri risultati'));
+    open.onclick = () => openSession(s.file, false);
+    r.append(tt, mb, open);
+    if (incomplete) { const res = el('button', 'linkbtn', t('Riprendi')); res.onclick = () => openSession(s.file, true); r.append(res); }
+    const del = el('button', 'linkbtn danger', t('Elimina'));
+    del.onclick = async () => { if (!confirm(t('Eliminare questa scansione salvata? I file sul disco non vengono toccati.'))) return; try { await api('/api/session/delete', {file: s.file}); loadSessions(); } catch (e) { toast(e.message); } };
+    r.append(del);
+    g.append(r);
+  }
+}
+async function openSession(file, resume) {
+  try {
+    await api('/api/session/open', {file, resume});
+    resetResults(); showResults(); poll();
+  } catch (e) { toast(e.message); }
+}
+
+// ---------- risultati ----------
+function setStep(n) {
+  for (let i = 1; i <= 3; i++) { const s = $('st' + i); s.classList.toggle('on', i === n); s.classList.toggle('done', i < n); }
+}
+function showResults() {
+  $('vDevices').classList.add('hidden'); $('opts').classList.remove('show');
+  $('vResults').classList.remove('hidden'); show('btnNew', true); setStep(2); dirty = true;
+}
+function showDevices() {
+  $('vResults').classList.add('hidden'); $('vDevices').classList.remove('hidden'); show('btnNew', false); setStep(1); updateBar();
+  loadDevices();
+}
+$('btnNew').onclick = () => {
+  if (scanState === 'scanning' && !confirm(t('La scansione è in corso. Vuoi interromperla e scegliere un altro dispositivo? Potrai riprenderla dalle scansioni salvate.'))) return;
+  if (scanState === 'scanning') api('/api/cancel', {});
+  showDevices();
+};
+$('btnStop').onclick = () => { if (confirm(t('Interrompere la scansione? Potrai recuperare i file trovati finora o riprenderla in seguito.'))) api('/api/cancel', {}); };
+$('btnPause').onclick = () => api('/api/pause', {pause: !(lastScan && lastScan.paused)});
+$('btnResume').onclick = async () => { try { await api('/api/session/resume', {}); resetResults(); poll(); } catch (e) { toast(e.message); } };
+
+function visibleItems() { return items.filter(it => !it.hidden); }
+function isDupHidden(it) {
+  if (!filt.dup || !it.dup) return false;
+  return dupBest.get(it.dup) !== it.id;
+}
+let dupBest = new Map();
+function computeDupBest() {
+  dupBest = new Map();
+  const rank = it => (it.src === 'Profonda' ? 10 : 0) + (ST_ORDER[it.status] || 0);
+  for (const it of items) {
+    if (it.hidden || !it.dup) continue;
+    const b = dupBest.get(it.dup);
+    if (b === undefined || rank(it) < rank(byId.get(b))) dupBest.set(it.dup, it.id);
+  }
+}
+function renderFilters() {
+  const vis = visibleItems();
+  computeDupBest();
+  const c = {all: 0, foto: 0, video: 0, documenti: 0, altro: 0}, s = {}, o = {named: 0, deep: 0}, cams = new Map();
+  let dups = 0;
+  for (const it of vis) {
+    c.all++; c[it.cat] = (c[it.cat] || 0) + 1; s[it.status] = (s[it.status] || 0) + 1; it.src === 'Profonda' ? o.deep++ : o.named++;
+    if (it.cam) cams.set(it.cam, (cams.get(it.cam) || 0) + 1);
+    if (it.dup && dupBest.get(it.dup) !== it.id) dups++;
+  }
+  const fc = $('fCats'); fc.innerHTML = '';
+  for (const [k, label] of CATS) {
+    const b = el('button', 'cat' + (filt.cat === k ? ' on' : ''));
+    b.innerHTML = ICON[k]; b.append(el('span', '', t(label)), el('span', 'n', nf().format(c[k] || 0)));
+    b.onclick = () => { filt.cat = k; dirty = true; renderFilters(); };
+    fc.append(b);
+  }
+  const fs = $('fStatus'); fs.innerHTML = '';
+  for (const [k, label] of STATUS) {
+    if (k === 'integro' && !s.integro) continue;
+    const l = el('label', 'chk'); const i = el('input'); i.type = 'checkbox'; i.checked = filt.st.has(k);
+    i.onchange = () => { i.checked ? filt.st.add(k) : filt.st.delete(k); dirty = true; };
+    l.append(i, el('span', 'dot ' + k), el('span', '', t(label)), el('span', 'n', nf().format(s[k] || 0)));
+    fs.append(l);
+  }
+  $('nNamed').textContent = nf().format(o.named); $('nDeep').textContent = nf().format(o.deep); $('nDup').textContent = dups ? nf().format(dups) : '';
+  // fotocamere
+  show('camBox', cams.size > 0);
+  const fcam = $('fCam'); const cur = filt.cam; fcam.innerHTML = '';
+  const o0 = el('option', '', t('Tutte')); o0.value = ''; fcam.append(o0);
+  for (const [name, n] of [...cams.entries()].sort((a, b) => b[1] - a[1])) { const op = el('option', '', name + ' (' + n + ')'); op.value = name; fcam.append(op); }
+  fcam.value = cur;
+  renderTree(vis);
+}
+// ---------- albero delle cartelle ----------
+let openNodes = new Set(['']);
+function renderTree(vis) {
+  const root = {name: '', path: '', kids: new Map(), n: 0};
+  for (const it of vis) {
+    if (it.src === 'Profonda' || !it.dir) { if (it.src !== 'Profonda') root.n++; continue; }
+    let node = root; root.n++;
+    let path = '';
+    for (const part of it.dir.split('\\')) {
+      path = path ? path + '\\' + part : part;
+      if (!node.kids.has(part)) node.kids.set(part, {name: part, path, kids: new Map(), n: 0});
+      node = node.kids.get(part); node.n++;
+    }
+  }
+  show('treeBox', root.kids.size > 0);
+  const box = $('fTree'); box.innerHTML = '';
+  const mk = (node, depth) => {
+    const wrap = el('div');
+    const row = el('div', 'node' + (filt.dir === node.path ? ' on' : ''));
+    const tw = el('span', 'tw', node.kids.size ? (openNodes.has(node.path) ? '▾' : '▸') : '');
+    tw.onclick = e => { e.stopPropagation(); openNodes.has(node.path) ? openNodes.delete(node.path) : openNodes.add(node.path); renderTree(visibleItems()); };
+    row.append(tw, el('span', 'nm2', depth === 0 ? t('Tutte le cartelle') : tx(node.name)), el('span', 'n', nf().format(node.n)));
+    row.onclick = () => { filt.dir = depth === 0 ? null : node.path; dirty = true; renderTree(visibleItems()); };
+    wrap.append(row);
+    if (node.kids.size && openNodes.has(node.path)) {
+      const k = el('div', 'kids');
+      for (const c of [...node.kids.values()].sort((a, b) => a.name.localeCompare(b.name))) k.append(mk(c, depth + 1));
+      wrap.append(k);
+    }
+    return wrap;
+  };
+  box.append(mk(root, 0));
+}
+$('fNamed').onchange = e => { filt.named = e.target.checked; dirty = true; };
+$('fDeep').onchange = e => { filt.deep = e.target.checked; dirty = true; };
+$('fDup').onchange = e => { filt.dup = e.target.checked; dirty = true; };
+$('fMin').onchange = e => { filt.min = +e.target.value; dirty = true; };
+$('fCam').onchange = e => { filt.cam = e.target.value; dirty = true; };
+$('fFrom').onchange = e => { filt.from = e.target.value ? new Date(e.target.value + 'T00:00').getTime() : 0; dirty = true; };
+$('fTo').onchange = e => { filt.to = e.target.value ? new Date(e.target.value + 'T23:59:59').getTime() : 0; dirty = true; };
+$('q').oninput = e => { filt.q = e.target.value.trim().toLowerCase(); dirty = true; };
+$('sort').onchange = e => { sortBy = e.target.value; dirty = true; };
+$('vList').onclick = () => setView('list');
+$('vGrid').onclick = () => setView('grid');
+function setView(v) { view = v; $('vList').classList.toggle('on', v === 'list'); $('vGrid').classList.toggle('on', v === 'grid'); shown = 0; dirty = true; $('list').scrollTop = 0; }
+
+const ST_ORDER = {ottimo: 0, integro: 1, verificare: 2, parziale: 3, sovrascritto: 4};
+function applyFilters() {
+  const q = filt.q;
+  filtered = items.filter(it => !it.hidden &&
+    (filt.cat === 'all' || it.cat === filt.cat) && filt.st.has(it.status) && it.size >= filt.min &&
+    (it.src === 'Profonda' ? filt.deep : filt.named) && !isDupHidden(it) &&
+    (!filt.dir || it.dir === filt.dir || (it.dir || '').startsWith(filt.dir + '\\')) &&
+    (!filt.cam || it.cam === filt.cam) &&
+    (!filt.from || (it.mtime && it.mtime >= filt.from)) && (!filt.to || (it.mtime && it.mtime <= filt.to)) &&
+    (!q || it.name.toLowerCase().includes(q) || (it.dir || '').toLowerCase().includes(q)));
+  const cmpName = (a, b) => a.name.localeCompare(b.name, loc(), {numeric: true});
+  const cmp = {
+    dir: (a, b) => ((a.src === 'Profonda') - (b.src === 'Profonda')) || (a.part - b.part) || (a.dir || '').localeCompare(b.dir || '', loc()) || cmpName(a, b),
+    name: cmpName,
+    date: (a, b) => (b.mtime || 0) - (a.mtime || 0),
+    size: (a, b) => b.size - a.size,
+    status: (a, b) => (ST_ORDER[a.status] - ST_ORDER[b.status]) || cmpName(a, b),
+    found: (a, b) => a.id - b.id,
+  }[sortBy];
+  filtered.sort(cmp);
+}
+// miniature dei video: generate nel browser, una alla volta, solo se visibili
+const vthumbQueue = [];
+let vthumbBusy = false;
+const vthumbObs = new IntersectionObserver(ents => {
+  for (const e of ents) if (e.isIntersecting) { vthumbObs.unobserve(e.target); vthumbQueue.push(e.target); }
+  nextVThumb();
+});
+function nextVThumb() {
+  if (vthumbBusy || !vthumbQueue.length) return;
+  const box = vthumbQueue.shift(); vthumbBusy = true;
+  const v = document.createElement('video'); v.muted = true; v.preload = 'metadata';
+  let done = false;
+  const finish = () => { if (done) return; done = true; v.removeAttribute('src'); v.load(); vthumbBusy = false; nextVThumb(); };
+  v.onloadedmetadata = () => { v.currentTime = Math.min(1, (v.duration || 2) / 3); };
+  v.onseeked = () => {
+    try {
+      const c = document.createElement('canvas'); const w = 320, h = Math.round(320 * (v.videoHeight || 180) / (v.videoWidth || 320));
+      c.width = w; c.height = h; c.getContext('2d').drawImage(v, 0, 0, w, h);
+      const img = new Image(); img.src = c.toDataURL('image/jpeg', .7); box.innerHTML = ''; box.append(img);
+    } catch (e) {}
+    finish();
+  };
+  v.onerror = finish; setTimeout(finish, 8000);
+  v.src = '/api/file?id=' + box.dataset.vid + '&t=' + T;
+}
+function thumbEl(it, cls) {
+  const tb = el('div', cls);
+  if (it.cat === 'foto' && (PREVIEW_IMG.has(it.ext) || RAW_IMG.has(it.ext)) && it.status !== 'sovrascritto') {
+    const img = new Image(); img.loading = 'lazy'; img.decoding = 'async'; img.alt = '';
+    img.src = '/api/thumb?id=' + it.id + '&t=' + T;
+    img.onerror = () => { tb.innerHTML = ICON.foto; };
+    tb.append(img);
+  } else {
+    tb.innerHTML = ICON[it.cat] || ICON.altro;
+    if (cls === 'gth' && PREVIEW_VID.has(it.ext) && it.status !== 'sovrascritto') { tb.dataset.vid = it.id; vthumbObs.observe(tb); }
+  }
+  return tb;
+}
+function whereOf(it) {
+  const multi = lastScan && lastScan.parts && lastScan.parts.length > 1;
+  if (it.src === 'Profonda') return t('Scansione profonda') + ' · .' + it.ext;
+  return (multi ? (LANG === 'en' ? 'Partition ' : 'Partizione ') + it.part + ' · ' : '') + (it.dir ? tx(it.dir) : t('(cartella principale)')) + (it.named ? '' : ' · ' + t('nome incompleto'));
+}
+function pillEl(status) { const p = el('span', 'pill ' + status); p.append(el('span', 'dot ' + status), document.createTextNode(stLabel(status))); return p; }
+function rowFor(it) {
+  let r = rowCache.get(it.id);
+  if (r && r._rev === it.rev) return r;
+  const nr = el('div', 'lrow'); nr.dataset.id = it.id; nr._rev = it.rev;
+  const cb = el('input'); cb.type = 'checkbox';
+  cb.onclick = e => { e.stopPropagation(); toggleSel(it.id, cb.checked); };
+  const nm = el('div', 'nm'); const a = el('div', 'a', it.name);
+  if (it.frag) a.append(el('span', 'frag', t('ricostruito')));
+  nm.append(a, el('div', 'b', whereOf(it))); nm.title = it.name + '\n' + whereOf(it) + (it.note ? '\n' + tx(it.note) : '');
+  const pw = el('div'); pw.append(pillEl(it.status));
+  const th = r ? r.children[1] : thumbEl(it, 'th');
+  nr.append(cb, th, nm, el('div', 'num', fmtSize(it.size)), el('div', 'num', fmtDate(it.mtime)), pw);
+  nr.onclick = () => openPreview(it);
+  rowCache.set(it.id, nr); return nr;
+}
+function cardFor(it) {
+  let c = cardCache.get(it.id);
+  if (c && c._rev === it.rev) return c;
+  const nc = el('div', 'gcard'); nc.dataset.id = it.id; nc._rev = it.rev;
+  const cb = el('input'); cb.type = 'checkbox';
+  cb.onclick = e => { e.stopPropagation(); toggleSel(it.id, cb.checked); };
+  const info = el('div', 'gi'); info.append(el('div', 'a', it.name), el('div', 'b', fmtSize(it.size) + (it.mtime ? ' · ' + new Date(it.mtime).toLocaleDateString(loc()) : '')));
+  const th = c ? c.children[0] : thumbEl(it, 'gth');
+  nc.append(th, cb, el('span', 'dot gst ' + it.status), info);
+  if (it.dup) nc.append(el('span', 'dupbadge', t('doppione')));
+  nc.title = it.name + (it.note ? '\n' + tx(it.note) : '');
+  nc.onclick = () => openPreview(it);
+  cardCache.set(it.id, nc); return nc;
+}
+function render() {
+  applyFilters();
+  const list = $('list');
+  const total = filtered.length;
+  const vis = items.filter(i => !i.hidden).length;
+  $('cnt').textContent = nf().format(total) + (LANG === 'en' && total !== 1 ? ' files' : ' file') + (total !== vis ? ' ' + t('di') + ' ' + nf().format(vis) : '');
+  if (!total) {
+    const ph = el('div', 'placeholder');
+    ph.innerHTML = ICON.search;
+    if (scanState === 'scanning') ph.append(el('b', '', t('Ricerca in corso…')), document.createTextNode(t('I file compariranno qui man mano che vengono trovati.')));
+    else if (vis) ph.append(el('b', '', t('Nessun file corrisponde ai filtri')), document.createTextNode(t('Prova a cambiare tipo, stato, cartella, data o testo di ricerca.')));
+    else ph.append(el('b', '', t('Nessun file trovato')), document.createTextNode(lastScan && lastScan.mode === 'rapida' ? t('Prova con la scansione completa o profonda: trova anche i file di dischi formattati.') : t('Il dispositivo potrebbe essere stato sovrascritto, oppure è un SSD con TRIM attivo.')));
+    list.replaceChildren(ph); shown = 0; return;
+  }
+  shown = Math.max(shown, Math.min(total, view === 'list' ? 150 : 90));
+  shown = Math.min(shown, total);
+  const top = list.scrollTop;
+  const els = filtered.slice(0, shown).map(view === 'list' ? rowFor : cardFor);
+  for (const e of els) {
+    const id = +e.dataset.id; const on = sel.has(id);
+    e.classList.toggle('sel', on); e.querySelector('input').checked = on;
+    e.classList.toggle('act', !!(active && active.id === id));
+  }
+  if (view === 'list') {
+    const head = el('div', 'lhead'); ['', '', t('Nome'), t('Dimensione'), t('Data'), t('Stato')].forEach(h => head.append(el('div', '', h)));
+    list.replaceChildren(head, ...els);
+  } else {
+    const g = el('div', 'ggrid'); g.append(...els); list.replaceChildren(g);
+  }
+  list.scrollTop = top;
+  updateSelAll();
+}
+$('list').addEventListener('scroll', () => {
+  const l = $('list');
+  if (l.scrollTop + l.clientHeight > l.scrollHeight - 600 && shown < filtered.length) { shown += view === 'list' ? 150 : 90; dirty = true; }
+});
+function toggleSel(id, on) {
+  on ? sel.add(id) : sel.delete(id);
+  for (const c of [rowCache.get(id), cardCache.get(id)]) if (c) { c.classList.toggle('sel', on); c.querySelector('input').checked = on; }
+  if (active && active.id === id) $('pSel').checked = on;
+  updateBar(); updateSelAll();
+}
+function updateSelAll() {
+  const n = filtered.filter(it => sel.has(it.id)).length;
+  $('selAll').checked = filtered.length > 0 && n === filtered.length;
+  $('selAll').indeterminate = n > 0 && n < filtered.length;
+}
+$('selAll').onchange = e => { for (const it of filtered) e.target.checked ? sel.add(it.id) : sel.delete(it.id); dirty = true; updateBar(); };
+function updateBar() {
+  let n = 0, b = 0;
+  for (const id of sel) { const it = byId.get(id); if (it && !it.hidden) { n++; b += it.size; } }
+  $('aInfo').textContent = n ? nf().format(n) + ' ' + (n === 1 ? t('file selezionato') : t('file selezionati')) + ' · ' + fmtSize(b) : '';
+  $('abar').classList.toggle('show', n > 0 && !$('vResults').classList.contains('hidden'));
+  if (n) setStep(3); else if (!$('vResults').classList.contains('hidden')) setStep(2);
+  return {n, b};
+}
+$('aClear').onclick = () => { sel.clear(); dirty = true; updateBar(); };
+
+// ---------- anteprima ----------
+async function openPreview(it) {
+  active = it; dirty = true;
+  show('preview', true);
+  $('pTitle').textContent = it.name;
+  const box = $('pBox'); box.innerHTML = '';
+  const url = '/api/file?id=' + it.id + '&t=' + T;
+  const fail = m => { box.innerHTML = ''; box.append(el('div', 'msg', m)); };
+  if (it.status === 'sovrascritto') fail(t('Anteprima non mostrata: i dati di questo file risultano sovrascritti.'));
+  else if (PREVIEW_IMG.has(it.ext) && it.size < 60e6) {
+    const img = new Image(); img.src = url; img.onerror = () => fail(t("Impossibile mostrare l'immagine: il file potrebbe essere danneggiato.")); box.append(img);
+  } else if (RAW_IMG.has(it.ext)) {
+    const img = new Image(); img.src = url + '&preview=1';
+    img.onerror = () => fail(t("Anteprima non disponibile per questo file. Recuperalo e aprilo con il tuo programma di fotoritocco.")); box.append(img);
+  } else if (PREVIEW_VID.has(it.ext)) {
+    const v = el('video'); v.controls = true; v.preload = 'metadata'; v.src = url;
+    v.onerror = () => fail(t('Anteprima video non disponibile per questo formato o codifica. Recupera il file e aprilo con il tuo lettore video.')); box.append(v);
+  } else if (PREVIEW_AUD.has(it.ext)) {
+    const a = el('audio'); a.controls = true; a.src = url; a.style.width = '90%'; box.append(a);
+  } else if (it.ext === 'pdf' && it.size < 80e6) {
+    const f = el('iframe'); f.src = url; box.append(f);
+  } else if (PREVIEW_TXT.has(it.ext)) {
+    fetch(url, {headers: {Range: 'bytes=0-65535'}}).then(r => r.text()).then(x => { box.innerHTML = ''; box.append(el('pre', '', x)); }).catch(() => fail(t('Anteprima non disponibile.')));
+  } else {
+    const msg = it.ext === 'heic' ? t("Le foto HEIC (iPhone) non si possono mostrare qui. Dopo il recupero si aprono con l'app Foto di Windows (potrebbe servire l'estensione gratuita «HEIF» dal Microsoft Store).")
+      : t('Anteprima non disponibile per i file') + ' .' + it.ext + '. ' + t('Recupera il file e aprilo con il programma abituale.');
+    box.innerHTML = '<div style="color:#8c9096;margin-top:24px">' + (ICON[it.cat] || ICON.altro).replace('<svg', '<svg width="54" height="54"') + '</div>';
+    box.append(el('div', 'msg', msg));
+  }
+  fillDetails(it);
+  // verifica su richiesta se non ancora controllato
+  if (it.status === 'verificare' || it.status === 'ottimo') {
+    try { const upd = await api('/api/verify?id=' + it.id); if (active && active.id === it.id && upd.rev !== it.rev) { mergeItem(upd); fillDetails(byId.get(it.id)); dirty = true; } } catch (e) {}
+  }
+}
+function fillDetails(it) {
+  const kv = $('pKv'); kv.innerHTML = '';
+  const add = (k, v) => { kv.append(el('dt', '', t(k)), el('dd', '', v)); };
+  add('Nome', it.name + (it.named ? '' : ' (' + t('nome non originale') + ')'));
+  add('Posizione', it.src === 'Profonda' ? t('sconosciuta (trovato con la scansione profonda)') : whereOf(it));
+  add('Dimensione', fmtSize(it.size) + ' (' + nf().format(it.size) + ' byte)');
+  add('Data', fmtDate(it.mtime));
+  if (it.cam) add('Fotocamera', it.cam);
+  add('Origine', it.src === 'Profonda' ? t('Scansione profonda') : 'File system ' + it.src);
+  if (it.note) add('Nota', tx(it.note));
+  if (it.dup) add('Doppioni', t('esistono altre copie identiche di questo file'));
+  const h = $('pHelp'); h.innerHTML = '';
+  h.append(pillEl(it.status), el('div', '', STHELP[it.status][LANG === 'en' ? 1 : 0])); h.lastChild.style.marginTop = '6px';
+  $('pSel').checked = sel.has(it.id);
+  $('pSel').onchange = e => toggleSel(it.id, e.target.checked);
+}
+$('pClose').onclick = () => { show('preview', false); $('pBox').innerHTML = ''; active = null; dirty = true; };
+
+// ---------- aggiornamenti dal programma ----------
+function mergeItem(it) {
+  const old = byId.get(it.id);
+  if (old) Object.assign(old, it); else { items[it.id] = it; byId.set(it.id, it); }
+}
+function updateScan(s) {
+  lastScan = s; scanState = s.state;
+  if (s.device) $('sDev').textContent = tx(s.device.title);
+  const bar = $('sBar');
+  let pct = Math.round((s.progress || 0) * 100);
+  const scanning = s.state === 'scanning';
+  show('btnStop', scanning); show('btnPause', scanning);
+  $('btnPause').firstChild.textContent = s.paused ? t('Continua') : t('Pausa');
+  show('btnResume', !scanning && !!s.resumable);
+  if (scanning) {
+    $('sPhase').textContent = s.paused ? t('In pausa') : tx(s.phase || t('Preparazione…'));
+    bar.classList.toggle('indet', !s.progress && !s.paused);
+    show('sEtaBox', s.eta > 0 && !s.paused);
+    $('sEta').textContent = fmtTime(s.eta);
+  } else {
+    bar.classList.remove('indet'); show('sEtaBox', false);
+    if (s.state === 'done') { pct = 100; $('sPhase').textContent = t('Scansione completata in') + ' ' + fmtTime(s.elapsed) + '. ' + t('Seleziona i file e premi «Recupera».'); }
+    else $('sPhase').textContent = tx(s.message);
+  }
+  bar.firstChild.style.width = pct + '%';
+  $('sPct').textContent = pct + '%';
+  $('sFound').textContent = nf().format(s.found || 0);
+  show('sBadBox', !!s.badSectors);
+  $('sBad').textContent = nf().format(s.badSectors || 0);
+}
+let polling = false, lastState = '';
+async function poll() {
+  if (polling) return; polling = true;
+  try {
+    while (true) {
+      let r;
+      try { r = await api('/api/status?rev=' + lastRev); }
+      catch (e) { await new Promise(x => setTimeout(x, 2000)); continue; }
+      if (r.scan.rev < lastRev) { items = []; byId = new Map(); lastRev = 0; rowCache.clear(); cardCache.clear(); continue; }
+      if (r.items.length) {
+        for (const it of r.items) { mergeItem(it); if (it.rev > lastRev) lastRev = it.rev; }
+        dirty = true;
+      }
+      if (r.items.length || r.scan.state !== lastState) { renderFilters(); lastState = r.scan.state; }
+      if (!$('vResults').classList.contains('hidden') || r.scan.state === 'scanning') updateScan(r.scan);
+      updateRecover(r.recover); updateImaging(r.image); updateRepair(r.repair);
+      const busy = r.scan.state === 'scanning' || r.recover.state === 'running' || r.image.state === 'running' || r.repair.state === 'running';
+      if (dirty && (!busy || Date.now() - lastRender > 1200 || items.length < 200)) { dirty = false; lastRender = Date.now(); if (!$('vResults').classList.contains('hidden')) render(); }
+      await new Promise(x => setTimeout(x, busy ? 600 : 1500));
+    }
+  } finally { polling = false; }
+}
+setInterval(() => { if (dirty && Date.now() - lastRender > 150 && !$('vResults').classList.contains('hidden')) { dirty = false; lastRender = Date.now(); render(); } }, 120);
+
+// ---------- recupero ----------
+$('aGo').onclick = () => {
+  const {n, b} = updateBar();
+  $('rSummary').textContent = nf().format(n) + ' ' + t('file da recuperare') + ', ' + fmtSize(b) + ' ' + t('in totale.');
+  show('rErr', false); show('rForm', true); show('rProg', false); show('mRec', true);
+};
+$('rCancel').onclick = () => show('mRec', false);
+$('rBrowse').onclick = async () => {
+  $('rBrowse').disabled = true;
+  try { const r = await api('/api/pickfolder', {start: $('rDest').value}); if (r.path) $('rDest').value = r.path; } catch (e) { toast(e.message); }
+  $('rBrowse').disabled = false;
+};
+let recWatching = false;
+$('rGo').onclick = async () => {
+  show('rErr', false);
+  try {
+    await api('/api/recover', {ids: [...sel], dest: $('rDest').value, keep: $('rKeep').checked});
+    show('rForm', false); show('rProg', true);
+    $('rpTitle').textContent = t('Recupero in corso…'); $('rpErr').innerHTML = '';
+    show('rpStop', true); show('rpOpen', false); show('rpClose', false);
+    recWatching = true;
+  } catch (e) { $('rErr').textContent = e.message; show('rErr', true); }
+};
+function updateRecover(r) {
+  if (!recWatching) return;
+  const pct = r.bytesTotal ? Math.round(r.bytesDone / r.bytesTotal * 100) : 0;
+  $('rpBar').style.width = (r.state === 'done' ? 100 : pct) + '%';
+  $('rpCount').textContent = nf().format(r.done) + ' ' + t('di') + ' ' + nf().format(r.total);
+  $('rpCur').textContent = r.state === 'running' ? (r.current ? t('Sto salvando:') + ' ' + r.current : '') : t('Salvati in:') + ' ' + r.dest;
+  const errs = $('rpErr'); errs.innerHTML = '';
+  for (const e of (r.errors || []).slice(0, 50)) errs.append(el('div', '', e));
+  if (r.state !== 'running') {
+    recWatching = false;
+    $('rpTitle').textContent = r.state === 'cancelled' ? t('Recupero interrotto') : (r.errors && r.errors.length ? t('Recupero completato con alcuni errori') : t('Recupero completato'));
+    $('rpCount').textContent = nf().format(r.ok) + ' ' + (r.ok === 1 ? t('file recuperato') : t('file recuperati'));
+    show('rpStop', false); show('rpOpen', true); show('rpClose', true);
+    $('rpOpen').onclick = () => api('/api/openfolder', {path: r.dest});
+  }
+}
+$('rpStop').onclick = () => api('/api/recover/cancel', {});
+$('rpClose').onclick = () => show('mRec', false);
+
+// ---------- copia di sicurezza ----------
+let imgWatching = false;
+$('tImage').onclick = () => {
+  const s = $('iDev'); s.innerHTML = '';
+  for (const d of devices.filter(d => d.kind === 'disk' || d.kind === 'volume')) { const o = el('option', '', tx(d.title) + ' — ' + fmtSize(d.size) + (d.health && d.health !== 'ok' ? ' ⚠' : '')); o.value = d.id; s.append(o); }
+  if (selDev && (selDev.kind === 'disk' || selDev.kind === 'volume')) s.value = selDev.id;
+  show('iErr', false); show('iForm', true); show('iProg', false); show('mImg', true);
+};
+$('iCancel').onclick = () => show('mImg', false);
+$('iBrowse').onclick = async () => { try { const r = await api('/api/pickfile', {kind: 'imgsave', save: true, name: 'Copia disco.img'}); if (r.path) $('iDest').value = r.path; } catch (e) { toast(e.message); } };
+$('iGo').onclick = async () => {
+  show('iErr', false);
+  try {
+    await api('/api/image/start', {id: $('iDev').value, dest: $('iDest').value});
+    show('iForm', false); show('iProg', true); show('ipMsg', false); show('ipClose', false); show('ipScan', false); show('ipStop', true); show('ipPause', true);
+    imgWatching = true;
+  } catch (e) { $('iErr').textContent = e.message; show('iErr', true); }
+};
+function updateImaging(s) {
+  if (!imgWatching || !s) return;
+  $('ipTitle').textContent = s.state === 'running' ? (s.pass === 1 ? t('Copia in corso: lettura principale') : t('Copia in corso: rilettura delle zone difficili') + ' (' + s.pass + '/3)') : (s.state === 'done' ? t('Copia completata') : t('Copia interrotta'));
+  $('ipDev').textContent = tx(s.device) + ' → ' + s.dest;
+  $('ipBar').style.width = (s.total ? Math.round(s.done / s.total * 100) : 0) + '%';
+  $('ipDone').textContent = fmtSize(s.done) + ' / ' + fmtSize(s.total);
+  $('ipSpeed').textContent = s.speed ? fmtSize(s.speed) + '/s' : '—';
+  $('ipEta').textContent = fmtTime(s.eta);
+  $('ipBad').textContent = fmtSize(s.bad);
+  $('ipPause').firstChild.textContent = s.paused ? t('Continua') : t('Pausa');
+  if (s.state !== 'running') {
+    imgWatching = false;
+    show('ipStop', false); show('ipPause', false); show('ipClose', true); show('ipScan', s.state === 'done');
+    $('ipMsg').textContent = s.message; show('ipMsg', true);
+    $('ipMsg').className = s.state === 'done' ? 'okmsg' : 'err';
+    $('ipScan').onclick = async () => {
+      try { const r = await api('/api/openimage', {path: s.dest}); images = images.filter(x => x.id !== r.device.id).concat([r.device]); show('mImg', false); renderDevices(); pickDevice(r.device); } catch (e) { toast(e.message); }
+    };
+  }
+}
+$('ipStop').onclick = () => api('/api/image/control', {action: 'cancel'});
+$('ipPause').onclick = () => api('/api/image/control', {action: $('ipPause').firstChild.textContent === t('Continua') ? 'resume' : 'pause'});
+$('ipClose').onclick = () => show('mImg', false);
+
+// ---------- riparazione video ----------
+let repWatching = false;
+$('tRepair').onclick = () => { show('vErr', false); show('vOk', false); show('vBar', false); show('vOpen', false); $('vGo').disabled = false; show('mRep', true); };
+$('vClose').onclick = () => show('mRep', false);
+$('vBrokenB').onclick = async () => { try { const r = await api('/api/pickfile', {kind: 'video'}); if (r.path) $('vBroken').value = r.path; } catch (e) { toast(e.message); } };
+$('vRefB').onclick = async () => { try { const r = await api('/api/pickfile', {kind: 'video'}); if (r.path) $('vRef').value = r.path; } catch (e) { toast(e.message); } };
+$('vGo').onclick = async () => {
+  show('vErr', false); show('vOk', false);
+  try { await api('/api/repair/start', {broken: $('vBroken').value, reference: $('vRef').value}); repWatching = true; show('vBar', true); $('vGo').disabled = true; }
+  catch (e) { $('vErr').textContent = e.message; show('vErr', true); }
+};
+function updateRepair(s) {
+  if (!repWatching || !s) return;
+  $('vBar').firstChild.style.width = Math.round((s.progress || 0) * 100) + '%';
+  if (s.state !== 'running') {
+    repWatching = false; $('vGo').disabled = false; show('vBar', false);
+    if (s.state === 'done') {
+      $('vOk').textContent = (LANG === 'en' ? s.message.replace(/^Video ricostruito con (\d+) fotogrammi\./, 'Video rebuilt with $1 frames.').replace("L'audio non può essere ricostruito: il video sarà muto.", 'Audio cannot be rebuilt: the video will be silent.') : s.message) + ' ' + t('Salvato in:') + ' ' + s.output;
+      show('vOk', true); show('vOpen', true);
+      $('vOpen').onclick = () => api('/api/openfolder', {path: s.output.replace(/[\\/][^\\/]*$/, '')});
+    } else { $('vErr').textContent = tx(s.message); show('vErr', true); }
+  }
+}
+
+// ---------- menu, aggiornamenti, uscita ----------
+$('btnMenu').onclick = e => { e.stopPropagation(); $('menuPop').classList.toggle('hidden'); };
+document.addEventListener('click', () => $('menuPop').classList.add('hidden'));
+$('mDiag').onclick = async () => {
+  try { const r = await api('/api/diag', {}); toast(t('Registro salvato in:') + ' ' + r.path); api('/api/openfolder', {path: r.path.replace(/[\\/][^\\/]*$/, '')}); } catch (e) { toast(e.message); }
+};
+let updInfo = null;
+async function checkUpdates(manual) {
+  try {
+    const r = await api('/api/update/check');
+    if (r.available) {
+      updInfo = r;
+      $('updText').innerHTML = '';
+      $('updText').append(el('b', '', t('È disponibile RecuperaFile') + ' ' + r.version + '. '), document.createTextNode(r.canInstall ? t("Puoi aggiornare con un clic: il programma si riavvierà.") : t('Scaricalo dalla pagina ufficiale.')));
+      $('updGo').textContent = r.canInstall ? t('Aggiorna ora') : t('Apri la pagina');
+      show('updBar', true);
+    } else if (manual) toast(r.error ? t('Impossibile controllare gli aggiornamenti:') + ' ' + r.error : t('Stai usando la versione più recente.'));
+  } catch (e) { if (manual) toast(e.message); }
+}
+$('mUpd').onclick = () => checkUpdates(true);
+$('updLater').onclick = () => show('updBar', false);
+$('updGo').onclick = async () => {
+  if (!updInfo) return;
+  if (!updInfo.canInstall) { api('/api/openurl', {url: updInfo.url}); return; }
+  if (scanState === 'scanning' && !confirm(t("La scansione in corso verrà interrotta (potrai riprenderla). Aggiornare ora?"))) return;
+  $('updGo').disabled = true; $('updText').textContent = t('Download dell\'aggiornamento…');
+  try { await api('/api/update/install', {}); $('updText').textContent = t('Aggiornamento installato: RecuperaFile si sta riavviando…'); }
+  catch (e) { $('updText').textContent = e.message; $('updGo').disabled = false; }
+};
+$('mQuit').onclick = async () => {
+  if (scanState === 'scanning' && !confirm(t('La scansione è in corso. Vuoi davvero uscire? Potrai riprenderla dalle scansioni salvate.'))) return;
+  try { await api('/api/quit', {}); } catch (e) {}
+  document.body.innerHTML = '<div style="margin:auto;text-align:center;color:#5b6068;font-size:16px">' + t('RecuperaFile è stato chiuso.') + '<br>' + t('Puoi chiudere questa finestra.') + '</div>';
+};
+addEventListener('pagehide', () => { try { navigator.sendBeacon('/api/bye?t=' + T); } catch (e) {} });
+
+// ---------- avvio ----------
+(async () => {
+  applyLang();
+  loadDevices();
+  try {
+    const r = await api('/api/status?rev=0');
+    if (r.scan.state !== 'idle') {
+      for (const it of r.items) { mergeItem(it); if (it.rev > lastRev) lastRev = it.rev; }
+      showResults(); updateScan(r.scan); renderFilters();
+    }
+    if (r.image && r.image.state === 'running') { imgWatching = true; show('iForm', false); show('iProg', true); show('mImg', true); }
+  } catch (e) {}
+  renderFilters();
+  poll();
+  setTimeout(() => checkUpdates(false), 4000);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+RecuperaFile 2.0 — recupero di foto, video e documenti
+======================================================
+
+INSTALLAZIONE
+Puoi usare il programma in due modi:
+- Installer (RecuperaFile-Setup-2.0.0.exe): aggiunge RecuperaFile al menu Start
+  e, se vuoi, al desktop. Si disinstalla da Impostazioni > App.
+- Versione portatile (RecuperaFile.exe): nessuna installazione, doppio clic.
+IMPORTANTE: se devi recuperare file dal disco C:, non installare nulla su C:.
+Usa la versione portatile da una chiavetta o da un altro disco.
+
+Al primo avvio Windows potrebbe mostrare "Windows ha protetto il PC": clicca
+"Ulteriori informazioni" e poi "Esegui comunque" (il programma non è firmato).
+Rispondi "Sì" alla richiesta dei permessi di amministratore: servono per
+leggere direttamente dischi e chiavette.
+
+COME SI USA
+1. Scegli il dispositivo (unità, disco fisico, file immagine o versione precedente).
+2. Scegli la scansione: Completa (consigliata), Rapida o Profonda.
+3. Filtra i risultati, guarda l'anteprima, seleziona i file e premi "Recupera".
+   Salvali su un disco DIVERSO da quello analizzato. Nella cartella trovi anche
+   un rapporto (HTML e CSV) con l'elenco dei file recuperati.
+
+COSA SA FARE
+- File cancellati con nomi e cartelle: NTFS, FAT12/16/32, exFAT, ext2/3/4
+  (Linux, NAS) e HFS+ (Mac). Anche dal Cestino svuotato, con il nome originale.
+- Dischi formattati: ritrova nomi e cartelle dalle strutture precedenti
+  (MFT di NTFS, cartelle FAT ed exFAT), oltre alla scansione profonda.
+- Partizioni cancellate o tabella delle partizioni danneggiata.
+- Scansione profonda di foto (JPG, PNG, GIF, BMP, TIFF, HEIC, WEBP, PSD,
+  RAW: CR2, CR3, NEF, ARW, DNG, ORF, RW2, PEF, SRW, RAF, Insta360 INSP),
+  video (MP4, MOV, M4V, 3GP, AVI, MKV, WEBM, WMV, MTS/M2TS, Insta360 INSV),
+  documenti (PDF, DOCX, XLSX, PPTX, DOC, XLS, PPT, ODT, ODS, ODP, EPUB),
+  audio e archivi (MP3, WAV, OGG, FLAC, ZIP, RAR, 7Z).
+- Verifica del contenuto: le foto JPEG vengono decodificate per controllare che
+  siano integre; documenti Office, PDF e video vengono controllati nella struttura.
+- Foto JPEG divise in due pezzi (frammentate): il programma prova a ricomporle.
+- Pausa, ripresa e scansioni salvate automaticamente: puoi chiudere e riprendere.
+- Versioni precedenti di Windows (copie shadow / punti di ripristino).
+- Copia di sicurezza di dischi che si stanno guastando, con rilettura delle
+  zone difficili; poi si cercano i file nella copia.
+- Apertura di file immagine: .img .dd .bin .raw .iso .vhd .vhdx.
+- Riparazione di video MP4/MOV senza indice (H.264 e H.265) usando un video
+  sano dello stesso dispositivo come riferimento. Il risultato è senza audio.
+- Salute del disco: avviso se Windows segnala problemi.
+- Filtri per cartella, data, fotocamera, doppioni; miniature di foto, RAW e video.
+- Interfaccia in italiano e inglese; controllo degli aggiornamenti.
+
+LIMITI DA CONOSCERE
+- SSD con TRIM attivo: Windows fa azzerare i dati cancellati, quindi spesso non
+  c'è più nulla da recuperare.
+- APFS (Mac recenti) non è supportato: per quei dischi resta la scansione profonda.
+- I video grandi frammentati possono uscire incompleti (stato "Parziale").
+- Più si usa il dispositivo dopo la cancellazione, meno si recupera.
+
+AGGIORNAMENTI
+Il programma controlla le nuove versioni pubblicate su
+https://github.com/alessandrop95/RecuperaFile/releases
+(una release con tag vX.Y.Z e i file RecuperaFile.exe e RecuperaFile.exe.sha256).
+
+Registro degli errori: menu Aiuto > Esporta registro diagnostico.
+Le scansioni salvate si trovano in %APPDATA%\RecuperaFile\Sessioni.
